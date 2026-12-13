@@ -145,9 +145,6 @@ void openLibrariesAndPorts(void) {
   if(!(NiKomBase = OpenLibrary("nikom.library", NIKLIBVERSION))) {
     cleanup(EXIT_ERROR, "Can't open nikom.library v" NIKLIBVERSIONSTR " or later.");
   }
-  if(!(permitport = (struct MsgPort *)CreatePort("NiKomPermit",0))) {
-    cleanup(EXIT_ERROR,"Can't open port 'NiKomPermit'");
-  }
   if(!(nodereplyport = CreateMsgPort())) {
     cleanup(EXIT_ERROR,"Can't open node reply message port.");
   }
@@ -159,6 +156,9 @@ void openLibrariesAndPorts(void) {
 }
 
 void publishPorts(void) {
+  if(!(permitport = (struct MsgPort *)CreatePort("NiKomPermit",0))) {
+    cleanup(EXIT_ERROR,"Can't open port 'NiKomPermit'");
+  }
   if(!(NiKPort = (struct MsgPort *)CreatePort("NiKomPort",0))) {
     cleanup(EXIT_ERROR, "Can't create message port 'NiKomPort'");
   }
