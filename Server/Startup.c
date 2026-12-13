@@ -86,13 +86,12 @@ void startupNiKom(void) {
   readFileAreas();
   readFileAreaFiles();
   GetServerversion();
-  scanFidoConferences();
-  InitLegacyConversionData();
-
   Servermem->cfg = ReadAllConfigs();
   if(Servermem->cfg == NULL) {
     cleanup(EXIT_ERROR, "Error reading configs");
   }
+  scanFidoConferences();
+  InitLegacyConversionData();
 
   initNodes();
   openWindow();
