@@ -81,7 +81,7 @@ void cleanup(int errorCode, char *text) {
              nodnr, errorCode, text);
   }
 
-  CloseCatalog(g_Catalog);
+  if(LocaleBase) CloseCatalog(g_Catalog);
   shutdownnode(NODSER);
   CloseIO();
   if(NiKwind) {

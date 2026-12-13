@@ -61,7 +61,7 @@ static void freealiasmem(void) {
 }
 
 void cleanup(int kod,char *text) {
-  CloseCatalog(g_Catalog);
+  if(LocaleBase) CloseCatalog(g_Catalog);
 	freealiasmem();
 	freeeditlist();
 	CloseIO();
