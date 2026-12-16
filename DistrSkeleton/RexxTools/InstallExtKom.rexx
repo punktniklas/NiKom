@@ -73,7 +73,7 @@ parse pull losen
 say
 say
 say 'Installera filen' filnamn
-say 'som NiKom:Rexx/ExtKom'||nummer||'.nik'
+say 'som NiKom:rexx/ExtKom'||nummer||'.nik'
 say
 say 'N='||namn
 if status~='' then say 'S='||status
@@ -87,7 +87,7 @@ say 'Är detta ok? (j/N)'
 parse pull ok
 if upper(ok)~='J' then exit
 
-address command 'copy' filnamn 'NiKom:Rexx/ExtKom'||nummer||'.nik'
+address command 'copy' filnamn 'NiKom:rexx/ExtKom'||nummer||'.nik'
 if exists(nummer||'.man') then address command 'copy' nummer||'.man NiKom:Manualer/'
 if ~open('cfg','NiKom:DatoCfg/Commands.cfg','A') then do
 	say 'Kunde inte öppna Commands.cfg'
