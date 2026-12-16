@@ -76,12 +76,12 @@ struct Window *openmywindow(char *screenname) {
 
 
 void cleanup(int errorCode, char *text) {
-  if(errorCode > 0) {
+  if(errorCode > 0 && Servermem != NULL) {
     LogEvent(SYSTEM_LOG, ERROR, "PreNode (%d) is exiting with error code %d: %s",
              nodnr, errorCode, text);
   }
 
-  CloseCatalog(g_Catalog);
+  if(LocaleBase) CloseCatalog(g_Catalog);
   shutdownnode(NODSER);
   CloseIO();
   if(NiKwind) {

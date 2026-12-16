@@ -125,11 +125,20 @@ int initComments(int argc, char *argv[]) {
 }
 
 int main(int argc, char *argv[]) {
+  struct MsgPort *port;
   int ret = 0;
 
   if(argc < 2) {
     printUsage();
     exit(5);
+  }
+
+  Forbid();
+  port = (struct MsgPort *)FindPort("NiKomPort");
+  Permit();
+  if(port == NULL) {
+    printf("NiKServer is not running.\n");
+    exit(10);
   }
 
   if(!(NiKomBase = OpenLibrary("nikom.library",0))) {

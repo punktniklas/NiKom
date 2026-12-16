@@ -86,6 +86,7 @@ void cleanup(int exitCode,char *errorMsg) {
   if(RexxSysBase) CloseLibrary((struct Library *)RexxSysBase);
   if(IntuitionBase) CloseLibrary((struct Library *)IntuitionBase);
   if(NiKPort) DeletePort(NiKPort);
+  if(startupPort) DeletePort(startupPort);
 
   if(exitCode != OK) {
     printf("\n\nShutting down NiKServer with error code %d: %s\n",

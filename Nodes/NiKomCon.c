@@ -59,7 +59,7 @@ static void freealiasmem(void) {
 }
 
 void cleanup(int kod,char *fel) {
-  CloseCatalog(g_Catalog);
+  if(LocaleBase) CloseCatalog(g_Catalog);
 	shutdownnode(NODCON);
 	freealiasmem();
 	freeeditlist();

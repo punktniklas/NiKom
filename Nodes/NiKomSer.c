@@ -61,7 +61,7 @@ static void freealiasmem(void) {
 }
 
 void cleanup(int kod,char *text) {
-  CloseCatalog(g_Catalog);
+  if(LocaleBase) CloseCatalog(g_Catalog);
 	freealiasmem();
 	freeeditlist();
 	CloseIO();
@@ -114,7 +114,7 @@ int main(int argc,char *argv[]) {
   if(!(NiKomBase=OpenLibrary("nikom.library",0L)))
     cleanup(EXIT_ERROR,"Kunde inte öppna nikom.library\n");
 
-  initnode(NODSPAWNED);
+  if(!initnode(NODSPAWNED)) cleanup(EXIT_ERROR,"Kunde inte registrera noden i Servern\n");
   if(!(nikomnodeport = CreateMsgPort()))
     cleanup(EXIT_ERROR,"Kunde inte skapa NiKomNode-porten");
   sprintf(nikomnodeportnamn,"NiKomNode%d",nodnr);
