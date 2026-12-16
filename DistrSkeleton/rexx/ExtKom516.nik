@@ -22,9 +22,9 @@ if area = -1 then do
 	exit
 end
 
-if Exists('nikom:Privat/'||area) then do
+if Exists('NiKom:Privat/'||area) then do
 	'sendstring' '0d0a0a'x UserInfo(area,'n') 'har redan en privat filarea!' '0d0a'x
 	exit
 end
 
-address command 'makedir nikom:Privat/'||area
+address command 'makedir NiKom:Privat/'||area
