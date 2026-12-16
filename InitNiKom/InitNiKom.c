@@ -93,8 +93,8 @@ void initSysop(void) {
   memset(unreadTexts.lowestPossibleUnreadText, 0, MAXMOTE * sizeof(long));
   createFile("NiKom:Users/0/0/UnreadTexts", &unreadTexts, sizeof(struct UnreadTexts));
 
-  createFile("Nikom:Users/0/0/.firstletter", "0", 1);
-  createFile("Nikom:Users/0/0/.nextletter", "0", 1);
+  createFile("NiKom:Users/0/0/.firstletter", "0", 1);
+  createFile("NiKom:Users/0/0/.nextletter", "0", 1);
 }
 
 void initFiles(void) {

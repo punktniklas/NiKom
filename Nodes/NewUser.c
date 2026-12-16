@@ -214,7 +214,7 @@ int createUserDirectory(struct User *user, int newUserId) {
     return 0;
   }
   
-  sprintf(filename,"Nikom:Users/%d/%d/.firstletter",newUserId/100,newUserId);
+  sprintf(filename,"NiKom:Users/%d/%d/.firstletter",newUserId/100,newUserId);
   if(!(fh=Open(filename,MODE_NEWFILE))) {
     LogEvent(SYSTEM_LOG, ERROR, "Could not create %s", filename);
     DisplayInternalError();
@@ -222,7 +222,7 @@ int createUserDirectory(struct User *user, int newUserId) {
   }
   Write(fh,"0",1);
   Close(fh);
-  sprintf(filename,"Nikom:Users/%d/%d/.nextletter",newUserId/100,newUserId);
+  sprintf(filename,"NiKom:Users/%d/%d/.nextletter",newUserId/100,newUserId);
   if(!(fh=Open(filename,MODE_NEWFILE))) {
     LogEvent(SYSTEM_LOG, ERROR, "Could not create %s", filename);
     DisplayInternalError();
