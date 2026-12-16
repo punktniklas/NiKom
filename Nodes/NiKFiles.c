@@ -50,7 +50,7 @@ int writefiles(int area)
 
 	ObtainSemaphore(&Servermem->semaphores[NIKSEM_FILEAREAS]);
 
-	sprintf(datafil,"nikom:datocfg/areor/%d.dat",area);
+	sprintf(datafil,"NiKom:DatoCfg/Areor/%d.dat",area);
 
 	if(!(fh=Open(datafil,MODE_NEWFILE)))
 	{
@@ -84,7 +84,7 @@ int updatefile(int area,struct Fil *fil)
 
 	ObtainSemaphore(&Servermem->semaphores[NIKSEM_FILEAREAS]);
 
-	sprintf(datafil,"nikom:datocfg/areor/%d.dat",area);
+	sprintf(datafil,"NiKom:DatoCfg/Areor/%d.dat",area);
 
 	if(!(fh=Open(datafil,MODE_OLDFILE)))
 	{
