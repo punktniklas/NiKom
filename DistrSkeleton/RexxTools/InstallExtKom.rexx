@@ -76,6 +76,7 @@ say 'Installera filen' filnamn
 say 'som NiKom:Rexx/ExtKom'||nummer||'.nik'
 say
 say 'N='||namn
+if status~='' then say 'S='||status
 say '#='||nummer
 if argumentfound then say 'A='||argument
 if dagar>0 then say 'D='||dagar
@@ -95,6 +96,7 @@ end
 
 call writeln('cfg','')
 call writeln('cfg','N='||namn)
+if status~='' then call writeln('cfg','S='||status)
 call writeln('cfg','#='||nummer)
 if argumentfound then call writeln('cfg','A='||argument)
 if dagar>0 then call writeln('cfg','D='||dagar)
