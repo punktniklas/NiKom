@@ -88,7 +88,7 @@ parse pull ok
 if upper(ok)~='J' then exit
 
 address command 'copy' filnamn 'NiKom:Rexx/ExtKom'||nummer||'.nik'
-if exists(nummer||'.man') then address command 'copy' nummer||'.man NiKom:Lappar/'
+if exists(nummer||'.man') then address command 'copy' nummer||'.man NiKom:Manualer/'
 if ~open('cfg','NiKom:DatoCfg/Commands.cfg','A') then do
 	say 'Kunde inte öppna Commands.cfg'
 	exit 10
