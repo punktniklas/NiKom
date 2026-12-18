@@ -10,7 +10,7 @@ av filen:
 Eventuellt kan det även stå vilken typ av argument kommandot tar. Står
 inget sådant fält så antas det att kommandot inte tar något argument. Se
 Installation.doc för mer information om hur kommandon definieras i
-Kommandon.cfg
+Commands.cfg
 */
 
 parse arg filnamn .
@@ -76,7 +76,6 @@ say 'Installera filen' filnamn
 say 'som NiKom:Rexx/ExtKom'||nummer||'.nik'
 say
 say 'N='||namn
-say 'O='||ord
 say '#='||nummer
 if argumentfound then say 'A='||argument
 if dagar>0 then say 'D='||dagar
@@ -89,14 +88,13 @@ if upper(ok)~='J' then exit
 
 address command 'copy' filnamn 'NiKom:Rexx/ExtKom'||nummer||'.nik'
 if exists(nummer||'.man') then address command 'copy' nummer||'.man NiKom:Lappar/'
-if ~open('cfg','NiKom:DatoCfg/Kommandon.cfg','A') then do
-	say 'Kunde inte öppna Kommandon.cfg'
+if ~open('cfg','NiKom:DatoCfg/Commands.cfg','A') then do
+	say 'Kunde inte öppna Commands.cfg'
 	exit 10
 end
 
 call writeln('cfg','')
 call writeln('cfg','N='||namn)
-call writeln('cfg','O='||ord)
 call writeln('cfg','#='||nummer)
 if argumentfound then call writeln('cfg','A='||argument)
 if dagar>0 then call writeln('cfg','D='||dagar)
