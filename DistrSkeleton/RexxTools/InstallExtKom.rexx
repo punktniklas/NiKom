@@ -107,4 +107,4 @@ call close('cfg')
 say
 say 'Läsa in konfigurationsfilerna så att kommandot kan användas? (j/N)'
 parse pull ok
-if upper(ok)~='J' then call ReadConfig()
+if upper(ok)='J' then call ReadConfig()
