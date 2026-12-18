@@ -902,7 +902,7 @@ int dumpatext(void) {
       DisplayInternalError();
       break;
     }
-    if(fputs(foostr, fpd)) {
+    if(fputs(foostr, fpd) == EOF) {
       LogEvent(SYSTEM_LOG, ERROR, "Error writing %s.", dumpfil);
       DisplayInternalError();
       break;
@@ -998,7 +998,7 @@ int skrivlapp(void) {
     return 0;
   }
   ITER_EL(el, edit_list, line_node, struct EditLine *) {
-    if(fputs(el->text, fp)) {
+    if(fputs(el->text, fp) == EOF) {
       LogEvent(SYSTEM_LOG, ERROR, "Error writing file %s", filename);
       DisplayInternalError();
       fclose(fp);
