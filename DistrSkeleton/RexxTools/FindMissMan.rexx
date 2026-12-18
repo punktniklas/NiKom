@@ -1,6 +1,6 @@
 /* Program för att reda på kommandon som inte har manualfiler */
 
-if ~open('fil','NiKom:DatoCfg/Kommandon.cfg','R') then do
+if ~open('fil','NiKom:DatoCfg/Commands.cfg','R') then do
 	say 'Scheisse, kunde inte öppna filen!'
 	exit 10
 end
