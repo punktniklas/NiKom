@@ -50,7 +50,7 @@ do until eof('fil')
 end
 call close('fil')
 
-if ~namnfound & ~ordfound & ~nummerfound then do
+if ~namnfound | ~nummerfound then do
 	say 'Inte tillräckligt med information i början av programmet.'
 	say 'Kan inte installera det.'
 	exit
