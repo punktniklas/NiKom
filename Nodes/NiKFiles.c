@@ -239,6 +239,7 @@ void Cmd_CreateArea(void) {
     Servermem->info.areor++;
   }
   memcpy(&Servermem->areor[areaId], &tmpArea, sizeof(struct Area));
+  NewList((struct List *)&Servermem->areor[areaId].ar_list);
   if(Write(fh, Servermem->areor, sizeof(struct Area) * Servermem->info.areor) == -1) {
     LogEvent(SYSTEM_LOG, ERROR,
              "Error writing to Areor.dat when creating area.");
