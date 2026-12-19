@@ -6,6 +6,17 @@
   improved logging when importing netmail.
 - Fixed startup ordering, port-readiness races, and early-exit crash bugs
   in NiKServer, NiKomFido, PreNode, NiKomCon, and NiKomSer.
+- Updated FindMissMan.rexx and InstallExtKom.rexx for the current
+  Commands.cfg format, and fixed status, manual directory, header check,
+  and reload prompt bugs in InstallExtKom.rexx.
+- Fixed fputs() error checks in NiKFuncs3.c to compare against EOF.
+- Fixed a crash when listing files in a newly created file area before
+  restarting NiKServer (dangling ar_list pointer in Cmd_CreateArea()).
+- Tightened filename validation in ExtKom512.nik, ExtKom514.nik, and
+  valnamn(), and enlarged upload() path/output buffers in NiKTransfer.c.
+- Fixed char array struct initialization in KOM.c ("" instead of NULL).
+- Normalized path and filename casing across DistrSkeleton and source
+  files (DatoCfg, NiKom:, rexx/, ExtKom520.nik).
 
 ---------------------------------------------------------------------------
                          NiKom v2.6.0, 2021-05-08
