@@ -27,6 +27,7 @@
 #define MINOSVERSION 37
 
 void openLibrariesAndPorts(void);
+void publishPorts(void);
 void setupServermem(void);
 void readTextInfo(void);
 void readGroupData(void);
@@ -49,27 +50,28 @@ struct IntuitionBase *IntuitionBase;
 struct RsxLib *RexxSysBase=NULL;
 struct Library *UtilityBase;
 struct Library *NiKomBase;
-struct MsgPort *NiKPort, *permitport, *rexxport, *nodereplyport;
+struct MsgPort *NiKPort, *permitport, *rexxport, *nodereplyport, *startupPort;
 char pubscreen[40], NiKomReleaseStr[50], windowTitle[100];
 int xpos, ypos;
 struct Window *NiKWindow;
 struct System *Servermem;
 
 void startupNiKom(void) {
-  struct MsgPort *port;
+  struct MsgPort *port, *existingStartupPort;
 
   Forbid();
   port = (struct MsgPort *)FindPort("NiKomPort");
-  if(port == NULL) {
-    NiKPort = (struct MsgPort *)CreatePort("NiKomPort",0);
+  existingStartupPort = (struct MsgPort *)FindPort("NiKomStartup");
+  if(port == NULL && existingStartupPort == NULL) {
+    startupPort = (struct MsgPort *)CreatePort("NiKomStartup",0);
   }
   Permit();
-  if(port != NULL) {
+  if(port != NULL || existingStartupPort != NULL) {
     printf("NiKServer is already running.\n");
     exit(10);
   }
-  if(NiKPort == NULL) {
-    printf("Can't create message port 'NiKomPort'\n");
+  if(startupPort == NULL) {
+    printf("Can't create message port 'NiKomStartup'\n");
     exit(10);
   }
   openLibrariesAndPorts();
@@ -86,16 +88,16 @@ void startupNiKom(void) {
   readFileAreas();
   readFileAreaFiles();
   GetServerversion();
-  scanFidoConferences();
-  InitLegacyConversionData();
-
   Servermem->cfg = ReadAllConfigs();
   if(Servermem->cfg == NULL) {
     cleanup(EXIT_ERROR, "Error reading configs");
   }
+  scanFidoConferences();
+  InitLegacyConversionData();
 
   initNodes();
   openWindow();
+  publishPorts();
 }
 
 void RegisterARexxFunctionHost(int add) {
@@ -130,6 +132,7 @@ void RegisterARexxFunctionHost(int add) {
 }
 
 void openLibrariesAndPorts(void) {
+  struct MsgPort *rexxmastport;
   if(!(IntuitionBase = (struct IntuitionBase *)OpenLibrary("intuition.library",
                                                            MINOSVERSION))) {
     cleanup(EXIT_ERROR,"Can't open intuition.library.");
@@ -143,17 +146,32 @@ void openLibrariesAndPorts(void) {
   if(!(NiKomBase = OpenLibrary("nikom.library", NIKLIBVERSION))) {
     cleanup(EXIT_ERROR, "Can't open nikom.library v" NIKLIBVERSIONSTR " or later.");
   }
-  if(!(permitport = (struct MsgPort *)CreatePort("NiKomPermit",0))) {
-    cleanup(EXIT_ERROR,"Can't open port 'NiKomPermit'");
-  }
   if(!(nodereplyport = CreateMsgPort())) {
     cleanup(EXIT_ERROR,"Can't open node reply message port.");
   }
+  Forbid();
+  rexxmastport = (struct MsgPort *)FindPort("REXX");
+  Permit();
+  if(rexxmastport == NULL) {
+    cleanup(EXIT_ERROR, "Can't find port 'REXX' (ARexx master server)");
+  }
+}
 
+void publishPorts(void) {
+  if(!(permitport = (struct MsgPort *)CreatePort("NiKomPermit",0))) {
+    cleanup(EXIT_ERROR,"Can't open port 'NiKomPermit'");
+  }
   if(!(rexxport=(struct MsgPort *)CreatePort("NIKOMREXXHOST",0))) {
     cleanup(EXIT_ERROR, "Could not open ARexx function host port.");
   }
   RegisterARexxFunctionHost(TRUE);
+  if(!(NiKPort = (struct MsgPort *)CreatePort("NiKomPort",0))) {
+    cleanup(EXIT_ERROR, "Can't create message port 'NiKomPort'");
+  }
+  if(startupPort) {
+    DeletePort(startupPort);
+    startupPort = NULL;
+  }
 }
 
 void setupServermem(void) {
