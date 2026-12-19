@@ -21,12 +21,16 @@ if fil = "" then do
 	exit
 end
 
-if pos('/',fil) | pos(':',fil) then do
+if pos('/',fil) > 0 | pos(':',fil) > 0 | pos('\',fil) > 0 then do
 	'sendstring' "0d0a0a"x"Du kan inte ha '/' i filnamnet!" "0d0a"x
 	exit
 end
 
 do i=1 to words(fil)
+	if word(fil,i) = '.' | word(fil,i) = '..' then do
+		'sendstring' '0d0a0a'x'Ogiltigt filnamn!' '0d0a'x
+		exit
+	end
 	if ~exists('NiKom:Privat/'||pers||'/'||word(fil,i)) then do
 		'sendstring' '0d0a0a'x'Filen' fil 'finns inte i din filarea!' '0d0a'x
 		exit
