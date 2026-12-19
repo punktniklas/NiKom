@@ -40,6 +40,11 @@ sendstring '0d0a0a'x
 do i=1 to words(filer)
 	fil = word(filer,i)
 
+	if pos('/',fil) > 0 | pos(':',fil) > 0 | pos('\',fil) > 0 | pos('#',fil) > 0 | pos('?',fil) > 0 | pos('*',fil) > 0 | fil = '.' | fil = '..' then do
+		'sendstring' 'Ogiltigt filnamn:' fil '0d0a'x
+		iterate
+	end
+
 	if ~exists('NiKom:Privat/'||pers||'/'||fil) then do
 		'sendstring' 'Filen' fil 'finns inte i din filarea!' '0d0a'x
 	end
