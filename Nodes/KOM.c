@@ -49,7 +49,7 @@ struct Kommando internalGoMailCommand = {
   { NULL, NULL },
   { { "Go Mailbox", 2 }, { "Gå Brevlådan", 2} },
   CMD_GOMAIL, 0, 0, 0, 0, 0,
-  0, 0, NULL, NULL, 0, NULL, NULL, NULL
+  0, 0, "", "", 0, "", "", ""
 };
 
 int hasUnreadInConf(int confId) {
