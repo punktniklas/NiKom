@@ -1295,6 +1295,10 @@ int valnamn(char *namn,int area,char *textbuf) {
 		strcpy(textbuf,"\r\n\nFilnamnet får inte innehålla tecknen #, ?, *, /, :, (, ), [, ], \"\r\neller mellanslag.\n\r");
 		return(0);
 	}
+	if(namn[0] == '-' || strcmp(namn, ".") == 0 || strcmp(namn, "..") == 0) {
+		strcpy(textbuf,"\r\n\nOgiltigt filnamn!\r\n");
+		return(0);
+	}
 	if(filexists(namn,area)) {
 		strcpy(textbuf,"\r\n\nFinns redan en fil med det namnet!\r\n");
 		return(0);
