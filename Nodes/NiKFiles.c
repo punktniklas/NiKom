@@ -50,7 +50,7 @@ int writefiles(int area)
 
 	ObtainSemaphore(&Servermem->semaphores[NIKSEM_FILEAREAS]);
 
-	sprintf(datafil,"nikom:datocfg/areor/%d.dat",area);
+	sprintf(datafil,"NiKom:DatoCfg/Areor/%d.dat",area);
 
 	if(!(fh=Open(datafil,MODE_NEWFILE)))
 	{
@@ -84,7 +84,7 @@ int updatefile(int area,struct Fil *fil)
 
 	ObtainSemaphore(&Servermem->semaphores[NIKSEM_FILEAREAS]);
 
-	sprintf(datafil,"nikom:datocfg/areor/%d.dat",area);
+	sprintf(datafil,"NiKom:DatoCfg/Areor/%d.dat",area);
 
 	if(!(fh=Open(datafil,MODE_OLDFILE)))
 	{
@@ -239,6 +239,7 @@ void Cmd_CreateArea(void) {
     Servermem->info.areor++;
   }
   memcpy(&Servermem->areor[areaId], &tmpArea, sizeof(struct Area));
+  NewList((struct List *)&Servermem->areor[areaId].ar_list);
   if(Write(fh, Servermem->areor, sizeof(struct Area) * Servermem->info.areor) == -1) {
     LogEvent(SYSTEM_LOG, ERROR,
              "Error writing to Areor.dat when creating area.");
@@ -1292,6 +1293,10 @@ int valnamn(char *namn,int area,char *textbuf) {
 	}
 	if(strpbrk(namn," #?*/:()[]\"")) {
 		strcpy(textbuf,"\r\n\nFilnamnet får inte innehålla tecknen #, ?, *, /, :, (, ), [, ], \"\r\neller mellanslag.\n\r");
+		return(0);
+	}
+	if(namn[0] == '-' || strcmp(namn, ".") == 0 || strcmp(namn, "..") == 0) {
+		strcpy(textbuf,"\r\n\nOgiltigt filnamn!\r\n");
 		return(0);
 	}
 	if(filexists(namn,area)) {

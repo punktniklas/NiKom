@@ -97,7 +97,7 @@ int main(int argc, char **argv) {
     cleanup(EXIT_ERROR,"Kunde inte öppna locale.library\n");
   if(!(NiKomBase=OpenLibrary("nikom.library",0L)))
     cleanup(EXIT_ERROR,"Kunde inte öppna nikom.linbrary");
-  getnodeconfig("NiKom:Datocfg/ConNode.cfg");
+  getnodeconfig("NiKom:DatoCfg/ConNode.cfg");
   if(!(initnode(NODCON))) cleanup(EXIT_ERROR,"Kunde inte registrera noden i Servern\n");
   if(!(nikomnodeport = CreateMsgPort()))
     cleanup(EXIT_ERROR,"Kunde inte skapa NiKomNode-porten");

@@ -458,7 +458,7 @@ int upload(void) {
   FILE *fp;
   __aligned struct FileInfoBlock info;
   struct Fil *allokpek;
-  char nikfilename[100],errbuff[100],filnamn[50],tmpfullname[100], outbuffer[81];
+  char nikfilename[256],errbuff[100],filnamn[50],tmpfullname[256], outbuffer[256];
   struct TransferFiles *tf;
 
   if(Servermem->cfg->ar.preup1) sendautorexx(Servermem->cfg->ar.preup1);

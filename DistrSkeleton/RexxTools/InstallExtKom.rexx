@@ -10,7 +10,7 @@ av filen:
 Eventuellt kan det även stå vilken typ av argument kommandot tar. Står
 inget sådant fält så antas det att kommandot inte tar något argument. Se
 Installation.doc för mer information om hur kommandon definieras i
-Kommandon.cfg
+Commands.cfg
 */
 
 parse arg filnamn .
@@ -50,7 +50,7 @@ do until eof('fil')
 end
 call close('fil')
 
-if ~namnfound & ~ordfound & ~nummerfound then do
+if ~namnfound | ~nummerfound then do
 	say 'Inte tillräckligt med information i början av programmet.'
 	say 'Kan inte installera det.'
 	exit
@@ -73,10 +73,10 @@ parse pull losen
 say
 say
 say 'Installera filen' filnamn
-say 'som NiKom:Rexx/ExtKom'||nummer||'.nik'
+say 'som NiKom:rexx/ExtKom'||nummer||'.nik'
 say
 say 'N='||namn
-say 'O='||ord
+if status~='' then say 'S='||status
 say '#='||nummer
 if argumentfound then say 'A='||argument
 if dagar>0 then say 'D='||dagar
@@ -87,16 +87,16 @@ say 'Är detta ok? (j/N)'
 parse pull ok
 if upper(ok)~='J' then exit
 
-address command 'copy' filnamn 'NiKom:Rexx/ExtKom'||nummer||'.nik'
-if exists(nummer||'.man') then address command 'copy' nummer||'.man NiKom:Lappar/'
-if ~open('cfg','NiKom:DatoCfg/Kommandon.cfg','A') then do
-	say 'Kunde inte öppna Kommandon.cfg'
+address command 'copy' filnamn 'NiKom:rexx/ExtKom'||nummer||'.nik'
+if exists(nummer||'.man') then address command 'copy' nummer||'.man NiKom:Manualer/'
+if ~open('cfg','NiKom:DatoCfg/Commands.cfg','A') then do
+	say 'Kunde inte öppna Commands.cfg'
 	exit 10
 end
 
 call writeln('cfg','')
 call writeln('cfg','N='||namn)
-call writeln('cfg','O='||ord)
+if status~='' then call writeln('cfg','S='||status)
 call writeln('cfg','#='||nummer)
 if argumentfound then call writeln('cfg','A='||argument)
 if dagar>0 then call writeln('cfg','D='||dagar)
@@ -107,4 +107,4 @@ call close('cfg')
 say
 say 'Läsa in konfigurationsfilerna så att kommandot kan användas? (j/N)'
 parse pull ok
-if upper(ok)~='J' then call ReadConfig()
+if upper(ok)='J' then call ReadConfig()

@@ -359,7 +359,7 @@ int main(int argc,char *argv[]) {
               }
           }
         
-        if(!(fil = fopen("NiKom:datocfg/sysinfo.dat","w")))
+        if(!(fil = fopen("NiKom:DatoCfg/Sysinfo.dat","w")))
           {
             /* putstring("Kunde inte spara nya sysinfo.dat..\n",-1,0); */
           }
