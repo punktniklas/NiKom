@@ -444,6 +444,7 @@ int andragrupp(void) {
     return 0;
   }
 
+  tmpUserGroup.grupp_node = userGroup->grupp_node;
   memcpy(userGroup, &tmpUserGroup, sizeof(struct UserGroup));
   writegrupp(groupId, userGroup);
   return 0;
