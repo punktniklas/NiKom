@@ -321,7 +321,7 @@ static void xpr_setup(struct XPR_IO *sio) {
 }
 
 int download(void) {
-	int cnt,freedlonly=FALSE, global = 0, matchall = 0;
+	int cnt,filearea,freedlonly=FALSE, global = 0, matchall = 0;
 	char *nextfile,*nextnext;
 	struct Fil *filpek;
 	struct TransferFiles *tf;
@@ -335,14 +335,6 @@ int download(void) {
 		puttekn("Endast filer med fri download tillåts.\n\r",-1);
 		freedlonly=TRUE;
 	}
-	if(area2==-1) {
-		puttekn("\r\n\nDu befinner dig inte i någon area!\r\n",-1);
-		return(0);
-	}
-	if((!global && Servermem->areor[area2].flaggor & AREA_NODOWNLOAD) && (CURRENT_USER->status < Servermem->cfg->st.laddaner)) {
-		puttekn("\n\n\rDu har ingen rätt att ladda ner från den här arean!\n\r",-1);
-		return(0);
-	}
 	if(!argument[0]) {
 		puttekn("\r\n\nSkriv: Download <filnamn> [<filnamn> [<filnamn> [...]]]\r\n",-1);
 		return(0);
@@ -350,7 +342,6 @@ int download(void) {
 	nextfile=argument;
 	if(nextfile[0] == '-')
 	{
-		puttekn("\r\n\nTest\r\n",-1);
 		if(nextfile[1] == 'g' || nextfile[1] == 'G')
 			global = 1;
 
@@ -365,6 +356,14 @@ int download(void) {
 
 		nextfile=hittaefter(nextfile);
 	}
+	if(!global && area2==-1) {
+		puttekn("\r\n\nDu befinner dig inte i någon area!\r\n",-1);
+		return(0);
+	}
+	if((!global && Servermem->areor[area2].flaggor & AREA_NODOWNLOAD) && (CURRENT_USER->status < Servermem->cfg->st.laddaner)) {
+		puttekn("\n\n\rDu har ingen rätt att ladda ner från den här arean!\n\r",-1);
+		return(0);
+	}
 
 	nextnext=hittaefter(nextfile);
 	puttekn("\n\n\r",-1);
@@ -374,8 +373,9 @@ int download(void) {
 		for(cnt=0;nextfile[cnt]!=' ' && nextfile[cnt]!=0;cnt++);
 		nextfile[cnt]=0;
 		if(global) {
-			filpek = parsefilallareas(nextfile);
+			filpek = parsefilallareas(nextfile, &filearea);
 		} else {
+			filearea = area2;
 			filpek = parsefil(nextfile, area2);
 		}
 		if(!filpek) {
@@ -406,8 +406,9 @@ int download(void) {
 			nextnext=hittaefter(nextnext);
 			continue;
 		}
-		sprintf(tf->path,"%s%s",Servermem->areor[area2].dir[filpek->dir],filpek->namn);
+		sprintf(tf->path,"%s%s",Servermem->areor[filearea].dir[filpek->dir],filpek->namn);
 		tf->filpek=filpek;
+		tf->area=filearea;
 		AddTail((struct List *)&tf_list,(struct Node *)tf);
 		sprintf(outbuffer,"Skickar filen %s. Storlek: %ld %s\r\n",filpek->namn,filpek->size,(filpek->flaggor & FILE_FREEDL) ? "(Fri download)" : "");
 		puttekn(outbuffer,-1);
@@ -433,7 +434,7 @@ int download(void) {
 		if(tf->sucess) {
 			if(!(tf->filpek->flaggor & FILE_FREEDL)) CURRENT_USER->download++;
 			Statstr.dl++;
-			raisefiledl(tf->filpek);
+			raisefiledl(tf->area,tf->filpek);
 			sprintf(outbuffer,"%s, %ld cps\n\r",tf->filpek->namn,tf->cps);
 			puttekn(outbuffer,-1);
 		} else {
