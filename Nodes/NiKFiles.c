@@ -741,7 +741,7 @@ void radfil(void) {
 		return;
 	}
 
-        SendString("\r\n\nRadera filen %s?");
+        SendString("\r\n\nRadera filen %s?", letpek->namn);
         if(GetYesOrNo(NULL, NULL, NULL, NULL, "Ja", "Nej", "\r\n", FALSE, &isCorrect)) {
           return;
         }
