@@ -856,10 +856,10 @@ void movefile(struct RexxMsg *mess) {
         filpek->dir = x;
 
         /* Lägg in filen sorterad i nya arean */
-        for(sokpek=Servermem->areor[nyarea].ar_list.mlh_Head;sokpek;sokpek=sokpek->mln_Succ) {
+        for(sokpek=Servermem->areor[nyarea].ar_list.mlh_Head;sokpek->mln_Succ;sokpek=sokpek->mln_Succ) {
             if(((struct Fil *)sokpek)->tid>filpek->tid) break;
         }
-        if(sokpek) Insert((struct List *)&Servermem->areor[nyarea].ar_list,(struct Node *)filpek,(struct Node *)sokpek->mln_Pred);
+        if(sokpek->mln_Succ) Insert((struct List *)&Servermem->areor[nyarea].ar_list,(struct Node *)filpek,(struct Node *)sokpek->mln_Pred);
         else AddTail((struct List *)&Servermem->areor[nyarea].ar_list,(struct Node *)filpek);
 
         /* Klart, skriv filinformationen */
