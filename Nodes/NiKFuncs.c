@@ -651,7 +651,7 @@ void connection(void) {
   sprintf(tellstr,"loggade just in på nod %d",nodnr);
   SendUserMessage(inloggad, -1, tellstr, NIK_MESSAGETYPE_LOGNOTIFY);
   area2=CURRENT_USER->defarea;
-  if(area2<0 || area2>Servermem->info.areor || !Servermem->areor[area2].namn || !arearatt(area2, inloggad, CURRENT_USER)) area2=-1;
+  if(area2<0 || area2>=Servermem->info.areor || !Servermem->areor[area2].namn[0] || !arearatt(area2, inloggad, CURRENT_USER)) area2=-1;
   initgrupp();
   rxlinecount = TRUE;
   radcnt=0;
