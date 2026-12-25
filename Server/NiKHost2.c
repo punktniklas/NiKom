@@ -388,7 +388,7 @@ void createtext(struct RexxMsg *mess) {
         mess->rm_Result1=0;
         if(komtill!=-1) {
                 x=0;
-                while(komhead.kom_i[x]!=-1 && x<MAXKOM) x++;
+                while(x<MAXKOM && komhead.kom_i[x]!=-1) x++;
                 if(x==MAXKOM) return;
                 komhead.kom_i[x]=nmess.data;
                 komhead.kom_av[x]=sparhead.person;

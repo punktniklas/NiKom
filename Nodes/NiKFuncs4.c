@@ -854,7 +854,7 @@ int rek_flyttagren(int rootTextId, int count, int targetConfId) {
   }
   SetConferenceForText(rootTextId, targetConfId, TRUE);
   count++;
-  while(commentIn[i] != -1 && i < MAXKOM) {
+  while(i < MAXKOM && commentIn[i] != -1) {
     count = rek_flyttagren(commentIn[i], count, targetConfId);
     i++;
   }
