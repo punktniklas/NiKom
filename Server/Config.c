@@ -862,7 +862,7 @@ int handleStyleSheetsConfigLine(char *line, BPTR fh, struct Config *cfg, int *li
     }
     CopyOneWord(styleCode->ansi, word);
     if(!TrieAdd(codeKey, styleCode, cfg->styleSheets[currentStyleSheet].codes)) {
-      printf("Could not add code '%s' to stylesheet %d.", styleCode->ansi);
+      printf("Could not add code '%s' to stylesheet %d.", codeKey, currentStyleSheet);
       return 0;
     }
     return 1;
