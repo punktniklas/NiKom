@@ -627,7 +627,7 @@ void nextunread(struct RexxMsg *mess) {
     return;
   }
 
-  if(GetLoggedInUser(userId, &unreadTexts)) {
+  if(!GetLoggedInUser(userId, &unreadTexts)) {
     if(!ReadUnreadTexts(&unreadTextsBuf, userId)) {
       SetRexxResultString(mess, "-4");
       return;
