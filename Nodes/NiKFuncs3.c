@@ -851,7 +851,7 @@ int dumpatext(void) {
   char *dumpfil,foostr[82],filename[40];
 
   if(!IzDigit(argument[0])) {
-    SendString("\r\n\n%s\r\n\n");
+    SendString("\r\n\n%s\r\n\n", CATSTR(MSG_DUMP_TEXT_SYNTAX));
     return 0;
   }
   tnr = atoi(argument);
