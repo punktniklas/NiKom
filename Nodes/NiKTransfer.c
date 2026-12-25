@@ -606,7 +606,7 @@ int upload(void) {
         continue;
       }
       for(el=(struct EditLine *)edit_list.mlh_Head;el->line_node.mln_Succ;el=(struct EditLine *)el->line_node.mln_Succ) {
-        if(fputs(el->text,fp)) {
+        if(fputs(el->text,fp) == EOF) {
           freeeditlist();
           fclose(fp);
           continue;
