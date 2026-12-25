@@ -23,7 +23,7 @@ int insertStyle(char *codeName, int codeNameLen, char *dst, struct StyleSheet *s
   }
   
   strncpy(name, codeName, min(codeNameLen, 19));
-  name[codeNameLen] = '\0';
+  name[min(codeNameLen, 19)] = '\0';
 
   if(strcmp(name, "reset") == 0) {
     strcpy(dst, "\x1b[0m");
