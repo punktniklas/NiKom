@@ -146,7 +146,7 @@ void rexxnextfile(struct RexxMsg *mess) {
 		return;
 	}
 	area=atoi(mess->rm_Args[2]);
-	if(area<0 || area>MAXAREA || !Servermem->areor[area].namn[0]) {
+	if(area<0 || area>=Servermem->info.areor || !Servermem->areor[area].namn[0]) {
 		if(!(mess->rm_Result2=(long)CreateArgstring("-1",strlen("-1"))))
 		printf("Kunde inte allokera en ArgString\n");
 		mess->rm_Result1=0;
@@ -183,7 +183,7 @@ void rexxnextpatternfile(struct RexxMsg *mess)
 	}
 	area=atoi(mess->rm_Args[2]);
 
-	if(area<0 || area>MAXAREA || !Servermem->areor[area].namn[0]) {
+	if(area<0 || area>=Servermem->info.areor || !Servermem->areor[area].namn[0]) {
 		if(!(mess->rm_Result2=(long)CreateArgstring("-1",strlen("-1"))))
 		printf("Kunde inte allokera en ArgString\n");
 		mess->rm_Result1=0;
@@ -241,7 +241,7 @@ void rexxraderafil(struct RexxMsg *mess) {
                 return;
         }
         area=atoi(mess->rm_Args[2]);
-        if(area<0 || area>MAXAREA || !Servermem->areor[area].namn[0]) {
+        if(area<0 || area>=Servermem->info.areor || !Servermem->areor[area].namn[0]) {
                 if(!(mess->rm_Result2=(long)CreateArgstring("-1",strlen("-1"))))
                 printf("Kunde inte allokera en ArgString\n");
                 mess->rm_Result1=0;
