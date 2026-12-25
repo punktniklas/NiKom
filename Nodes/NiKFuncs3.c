@@ -571,7 +571,8 @@ void vilka(void) {
       }
       break;
     case GORNGTANNAT :
-      strcpy(actionbuf, Servermem->nodeInfo[i].currentActivity);
+      strcpy(actionbuf, Servermem->nodeInfo[i].currentActivity
+                          ? Servermem->nodeInfo[i].currentActivity : "");
       break;
     case UPLOAD :
       if(!Servermem->areor[Servermem->nodeInfo[i].currentConf].namn[0]

@@ -103,7 +103,8 @@ void rexxnodeinfo(struct RexxMsg *mess) {
   }
   switch(mess->rm_Args[2][0]) {
   case 'a' : case 'A' :
-    strcpy(str, Servermem->nodeInfo[nodeId].currentActivity);
+    strcpy(str, Servermem->nodeInfo[nodeId].currentActivity
+                  ? Servermem->nodeInfo[nodeId].currentActivity : "");
     break;
   case 'c' : case 'C' :
     strcpy(str, Servermem->nodeInfo[nodeId].callerId);
