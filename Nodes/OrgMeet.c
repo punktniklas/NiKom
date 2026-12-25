@@ -149,7 +149,7 @@ int HasUnreadInOrgConf(int conf) {
 void pushTextRepliesToStack(struct Header *textHeader) {
   int i, confId, textId;
 
-  for(i = MAXKOM; i >= 0; i--) {
+  for(i = MAXKOM - 1; i >= 0; i--) {
     if(textHeader->kom_i[i] == -1) {
       continue;
     }
