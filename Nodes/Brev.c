@@ -236,6 +236,7 @@ void visabrev(int brev,int anv) {
   if(!tillmig && inloggad != atoi(brevread.from)
      && CURRENT_USER->status < Servermem->cfg->st.brev) {
     SendString("\n\n\r%s\n\r", CATSTR(MSG_MAIL_NO_READ_PERM));
+    Close(fh);
     return;
   }
   CURRENT_USER->read++;
@@ -287,6 +288,7 @@ void visafidobrev(struct ReadLetter *brevread, BPTR fh, int brev, int anv) {
   char textbuf[100];
   if(anv != inloggad && CURRENT_USER->status < Servermem->cfg->st.brev) {
     SendString("\n\n\rDu har inte rätt att läsa det brevet!\n\r");
+    Close(fh);
     return;
   }
   CURRENT_USER->read++;
