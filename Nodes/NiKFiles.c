@@ -576,8 +576,9 @@ int andraarea(void) {
           return 0;
         }
 
-	memcpy(&Servermem->areor[arnr],&tempar,sizeof(struct Area));
 	NiKForbid();
+	tempar.ar_list = Servermem->areor[arnr].ar_list;
+	memcpy(&Servermem->areor[arnr],&tempar,sizeof(struct Area));
 	if(!(fh=Open("NiKom:DatoCfg/Areor.dat",MODE_OLDFILE))) {
 		puttekn("\r\n\nKunde inte öppna Areor.dat\r\n",-1);
 		NiKPermit();
