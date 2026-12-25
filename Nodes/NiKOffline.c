@@ -83,7 +83,7 @@ int grabtext(int text,FILE *fpgrab) {
 	if(readtextlines(grabhead.textoffset,grabhead.rader,grabhead.nummer))
 		puttekn("\n\rFel vid läsandet i Text.dat\n\r",-1);
 	for(el=(struct EditLine *)edit_list.mlh_Head;el->line_node.mln_Succ;el=(struct EditLine *)el->line_node.mln_Succ) {
-		if(fputs(el->text,fpgrab)) {
+		if(fputs(el->text,fpgrab) == EOF) {
 			freeeditlist();
 			return(2);
 		}
