@@ -91,7 +91,7 @@ int grabtext(int text,FILE *fpgrab) {
 	freeeditlist();
 	fprintf(fpgrab,"\n(Slut på text %ld av %s)\n",grabhead.nummer,getusername(grabhead.person));
 	x=0;
-	while(grabhead.kom_i[x] != -1) {
+	while(x < MAXKOM && grabhead.kom_i[x] != -1) {
           confId = GetConferenceForText(grabhead.kom_i[x]);
           if(confId != -1
              && IsMemberConf(confId, inloggad, CURRENT_USER)) {
@@ -185,7 +185,7 @@ int grabkom(FILE *fp) {
   long kom[MAXKOM];
   int grabret, x=0, confId;
   memcpy(kom,grabhead.kom_i,MAXKOM*sizeof(long));
-  while(kom[x]!=-1 && x<MAXKOM) {
+  while(x<MAXKOM && kom[x]!=-1) {
     confId = GetConferenceForText(kom[x]);
     if(confId != -1
        && IsTextUnread(kom[x], CUR_USER_UNREAD)

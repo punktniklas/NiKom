@@ -297,7 +297,7 @@ int org_visatext(int textId, char verbose) {
   SendStringCat("\n%s\r\n", CATSTR(MSG_ORG_TEXT_END_OF_TEXT), readhead.nummer,
              getusername(readhead.person));
 
-  for(i = 0; readhead.kom_i[i] != -1; i++) {
+  for(i = 0; i < MAXKOM && readhead.kom_i[i] != -1; i++) {
     confId = GetConferenceForText(readhead.kom_i[i]);
     if(confId != -1 && IsMemberConf(confId, inloggad, CURRENT_USER)) {
       SendStringCat("  %s\r\n", CATSTR(MSG_ORG_TEXT_COMMENT_IN), readhead.kom_i[i],
@@ -358,7 +358,7 @@ void org_linkkom(void) {
   if(readtexthead(readhead.nummer, &linkhead)) {
     return;
   }
-  while(linkhead.kom_i[i] != -1 && i < MAXKOM) {
+  while(i < MAXKOM && linkhead.kom_i[i] != -1) {
     i++;
   }
   if(i == MAXKOM) {
