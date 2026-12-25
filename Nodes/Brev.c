@@ -955,7 +955,7 @@ void listabrev(void) {
       sendRet = SendString("«name»%-34s«number»%5d«reset» %s «subject»%s«reset»\r\n",
                            listhead.from, i, listhead.date, listhead.subject);
     } else {
-      sendRet = SendString("%s\r\n", CATSTR(MSG_MAIL_LIST_UNKNOWN), i);
+      sendRet = SendStringCat("%s\r\n", CATSTR(MSG_MAIL_LIST_UNKNOWN), i);
     }
     if(sendRet) {
       return;
