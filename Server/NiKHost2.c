@@ -817,7 +817,7 @@ void movefile(struct RexxMsg *mess) {
                 return;
         }
         area=atoi(mess->rm_Args[2]);
-        if(area<0 || area>=Servermem->info.areor || !Servermem->areor[area].namn) {
+        if(area<0 || area>=Servermem->info.areor || !Servermem->areor[area].namn[0]) {
                 if(!(mess->rm_Result2=(long)CreateArgstring("-1",strlen("-1"))))
                 printf("Kunde inte allokera en ArgString\n");
                 mess->rm_Result1=0;
@@ -830,7 +830,7 @@ void movefile(struct RexxMsg *mess) {
                 return;
         }
         nyarea=atoi(mess->rm_Args[3]);
-        if(nyarea<0 || nyarea>=Servermem->info.areor || !Servermem->areor[nyarea].namn) {
+        if(nyarea<0 || nyarea>=Servermem->info.areor || !Servermem->areor[nyarea].namn[0]) {
                 if(!(mess->rm_Result2=(long)CreateArgstring("-3",strlen("-3"))))
                 printf("Kunde inte allokera en ArgString\n");
                 mess->rm_Result1=0;
@@ -888,7 +888,7 @@ void chgfile(struct RexxMsg *mess) {
                 return;
         }
         area=atoi(mess->rm_Args[4]);
-        if(area<0 || area>=Servermem->info.areor || !Servermem->areor[area].namn) {
+        if(area<0 || area>=Servermem->info.areor || !Servermem->areor[area].namn[0]) {
                 if(!(mess->rm_Result2=(long)CreateArgstring("-1",strlen("-1"))))
                 printf("Kunde inte allokera en ArgString\n");
                 mess->rm_Result1=0;

@@ -936,7 +936,7 @@ void filinfo(struct RexxMsg *mess) {
 		return;
 	}
 	area=atoi(mess->rm_Args[3]);
-	if(area<0 || area>=Servermem->info.areor || !Servermem->areor[area].namn) {
+	if(area<0 || area>=Servermem->info.areor || !Servermem->areor[area].namn[0]) {
 		if(!(mess->rm_Result2=(long)CreateArgstring("-2",strlen("-2"))))
 		printf("Kunde inte allokera en ArgString\n");
 		mess->rm_Result1=0;
