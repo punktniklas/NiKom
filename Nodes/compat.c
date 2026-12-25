@@ -45,7 +45,8 @@ long getft(char *name)
 
   return (fib.fib_Date.ds_Days * 86400 +
           fib.fib_Date.ds_Minute * 60 +
-          fib.fib_Date.ds_Tick / TICKS_PER_SECOND);
+          fib.fib_Date.ds_Tick / TICKS_PER_SECOND +
+          252460800L);
 }
 
 int stcgfn(char *node, const char *name)
