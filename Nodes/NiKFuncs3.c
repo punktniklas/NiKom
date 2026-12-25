@@ -522,7 +522,8 @@ void vilka(void) {
     SendString("%s #%-2d «name»%-40s«reset» %c %7s\n\r",
                CATSTR(MSG_WHO_NODE), i,
                name,
-               HasUnreadUserMessages(Servermem->nodeInfo[i].userDataSlot) ? '*' : ' ',
+               (userLoggedIn && Servermem->nodeInfo[i].userDataSlot >= 0
+                && HasUnreadUserMessages(Servermem->nodeInfo[i].userDataSlot)) ? '*' : ' ',
                (idle < 60 && userLoggedIn) ? (const char *)CATSTR(MSG_WHO_ACTIVE) : FormatDuration(idle, idlebuf));
 
     if(!verbose) {

@@ -679,6 +679,7 @@ void initNodes(void) {
   for(i = 0; i < MAXNOD; i++) {
     Servermem->nodeInfo[i].nodeType = 0;
     Servermem->nodeInfo[i].userLoggedIn = -1;
+    Servermem->nodeInfo[i].userDataSlot = -1;
     Servermem->nodeInfo[i].action = 0;
     Servermem->nodeInfo[i].maxInactiveTime = 5;
   }
