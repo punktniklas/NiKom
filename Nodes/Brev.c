@@ -617,12 +617,15 @@ int fido_brev(char *tillpers,char *adr,struct Mote *motpek) {
   }
   
   NewList((struct List *)&ft.text);
-  first =  edit_list.mlh_Head;
-  last = edit_list.mlh_TailPred;
-  ft.text.mlh_Head = first;
-  ft.text.mlh_TailPred = last;
-  last->mln_Succ = (struct MinNode *)&ft.text.mlh_Tail;
-  first->mln_Pred = (struct MinNode *)&ft.text;
+  if(edit_list.mlh_Head->mln_Succ) {
+    first = edit_list.mlh_Head;
+    last = edit_list.mlh_TailPred;
+    ft.text.mlh_Head = first;
+    ft.text.mlh_TailPred = last;
+    last->mln_Succ = (struct MinNode *)&ft.text.mlh_Tail;
+    first->mln_Pred = (struct MinNode *)&ft.text;
+    NewList((struct List *)&edit_list);
+  }
   if(tillpers) {
     textId = WriteFidoTextTags(&ft,WFT_MailDir,Servermem->cfg->fidoConfig.matrixDirs[i].path,
                                WFT_Domain,fd->domain,
@@ -645,6 +648,9 @@ int fido_brev(char *tillpers,char *adr,struct Mote *motpek) {
   if(GetYesOrNo(NULL, CATSTR(MSG_MAIL_FIDO_WANT_COPY),
                 NULL, NULL, CATSTR(MSG_COMMON_YES), CATSTR(MSG_COMMON_NO), "\r\n\n",
                 FALSE, &wantCopy)) {
+    while((first=(struct MinNode *)RemHead((struct List *)&ft.text))) {
+      FreeMem(first,sizeof(struct EditLine));
+    }
     return 1;
   }
   if(wantCopy) {
@@ -654,7 +660,6 @@ int fido_brev(char *tillpers,char *adr,struct Mote *motpek) {
   while((first=(struct MinNode *)RemHead((struct List *)&ft.text))) {
     FreeMem(first,sizeof(struct EditLine));
   }
-  NewList((struct List *)&edit_list);
   return 0;
 }
 
