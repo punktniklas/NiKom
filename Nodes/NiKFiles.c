@@ -1113,6 +1113,10 @@ void filstatus(void) {
 	struct tm *ts;
 	int x;
 	char fullpath[100];
+	if(area2==-1) {
+		puttekn("\r\n\nDu befinner dig inte i någon area!\r\n",-1);
+		return;
+	}
 	if(!argument[0]) {
 		puttekn("\r\n\nSkriv: Filstatus <filnamn>\r\n",-1);
 		return;
@@ -1253,6 +1257,10 @@ int editkey(char *bitmap) {
 
 void validerafil(void) {
 	struct Fil *valfil;
+	if(area2==-1) {
+		puttekn("\r\n\nDu befinner dig inte i någon area!\r\n",-1);
+		return;
+	}
 	if(!argument[0]) {
 		puttekn("\n\n\rSkriv: Validera Fil <filnamn>\n\r",-1);
 		return;
