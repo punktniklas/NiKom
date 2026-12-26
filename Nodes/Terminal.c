@@ -245,6 +245,7 @@ int GetStringX(int echo, int maxchrs, char *defaultStr,
                void *customData) {
   int size = 0, pos=0, i, modified = FALSE, ch;
   static int historycnt = -1;
+  historycnt = -1;
   radcnt = 0;
 
   memset(inmat,0,1023);
