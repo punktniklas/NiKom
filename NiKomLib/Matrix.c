@@ -47,6 +47,7 @@ void __saveds AASM LIBMatrix2NiKom(register __a6 struct NiKomBase *NiKomBase ARE
       if(fidotext->attribut & FIDOT_LOCAL) {
         LogEvent(NiKomBase->Servermem, FIDO_LOG, DEBUG,
                  "Netmail %d originates from here, skipping.", currentMsgNum);
+        FreeFidoText(fidotext);
         continue;
       }
       LogEvent(NiKomBase->Servermem,
@@ -64,6 +65,7 @@ void __saveds AASM LIBMatrix2NiKom(register __a6 struct NiKomBase *NiKomBase ARE
                  currentMsgNum,
                  NiKomBase->Servermem->cfg->fidoConfig.matrixDirs[i].path,
                  fidotext->touser);
+        FreeFidoText(fidotext);
         continue;
       }
       LogEvent(NiKomBase->Servermem, FIDO_LOG, DEBUG,
@@ -72,12 +74,14 @@ void __saveds AASM LIBMatrix2NiKom(register __a6 struct NiKomBase *NiKomBase ARE
       if(mailId == -1) {
         LogEvent(NiKomBase->Servermem, SYSTEM_LOG, WARN,
                  "Can't update .nextletter for user %d, skipping netmail %d.msg", userId, currentMsgNum);
+        FreeFidoText(fidotext);
         continue;
       }
       sprintf(buffer, "NiKom:Users/%d/%d/%d.letter", userId / 100, userId, mailId);
       if(!(fh = Open(buffer, MODE_NEWFILE))) {
         LogEvent(NiKomBase->Servermem, SYSTEM_LOG, WARN,
                  "Can't write to file %s, skipping netmail %d.msg.", buffer, currentMsgNum);
+        FreeFidoText(fidotext);
         continue;
       }
       LogEvent(NiKomBase->Servermem, USAGE_LOG, INFO,
