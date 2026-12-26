@@ -142,6 +142,8 @@ int main(int argc, char **argv) {
   Servermem->nodeInfo[nodnr].connectBps = -1;
   conreqtkn();
   do {
+    memset(&g_preLoginUserData, 0, sizeof(struct User));
+    g_preLoginUserData.flaggor = Servermem->cfg->defaultflags;
     Servermem->nodeInfo[nodnr].lastActiveTime = time(NULL);
     memset(commandhistory,0,1024);
     sendfile("NiKom:Texter/Login.txt");

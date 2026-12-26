@@ -21,6 +21,7 @@
 #define UPPERCASE(ch) (ch & ~CASE_BIT)
 
 extern int nodnr, rxlinecount, g_userDataSlot, inloggad;
+extern struct User g_preLoginUserData;
 extern char outbuffer[];
 extern struct System *Servermem;
 
@@ -78,8 +79,8 @@ int GetChar(void) {
     case 4: // Ctrl-D
       return GETCHAR_DELETE;
     case 127: // Delete
-      return CURRENT_USER->flaggor & ASCII_7E_IS_DELETE
-          || Servermem->nodeInfo[nodnr].nodeType == NODCON
+      return Servermem->nodeInfo[nodnr].nodeType == NODCON
+          || (EFFECTIVE_USER->flaggor & ASCII_7E_IS_DELETE)
         ? GETCHAR_DELETE : GETCHAR_BACKSPACE;
     case 24: // Ctrl-X
       return GETCHAR_DELETELINE;
@@ -234,7 +235,7 @@ int GetNumber(int minvalue, int maxvalue, char *defaultStr) {
 }
 
 int GetSecretString(int maxchrs, char *defaultStr) {
-  return GetStringX(CURRENT_USER->flaggor & STAREKOFLAG ? STAREKO : EJEKO,
+  return GetStringX(EFFECTIVE_USER->flaggor & STAREKOFLAG ? STAREKO : EJEKO,
                     maxchrs, defaultStr, NULL, NULL, NULL);
 }
 
