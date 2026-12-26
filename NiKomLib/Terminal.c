@@ -179,7 +179,7 @@ static int parseUTF8(char *dst, const char *src, const int si, const int len) {
 static int noConvCopy(char *dst, const char *src, unsigned len){
   unsigned i;
 
-  for(i=0; src[i] && i < len; i++) {
+  for(i=0; i < len && src[i]; i++) {
     dst[i] = src[i];
   }
   return (int)i;
@@ -189,7 +189,7 @@ static int conv128Table(char *dst, const char *src, unsigned len,
                         const UBYTE conv[256]){
   unsigned i;
 
-  for(i=0; src[i] && i < len; i++) {
+  for(i=0; i < len && src[i]; i++) {
     if(src[i] >= 128) {
       dst[i] = conv[src[i]];
     } else {
@@ -203,7 +203,7 @@ static int conv32Table(char *dst, const char *src, unsigned len,
                        const UBYTE conv[256]){
   unsigned i;
 
-  for(i=0; src[i] && i < len; i++) {
+  for(i=0; i < len && src[i]; i++) {
     if(src[i] >= 32) {
       dst[i] = conv[src[i]];
     } else {
@@ -216,7 +216,7 @@ static int conv32Table(char *dst, const char *src, unsigned len,
 static int convNoKludgeToAmiga(char *dst, const char *src, unsigned len){
   unsigned i;
 
-  for(i=0; src[i] && i < len; i++) {
+  for(i=0; i < len && src[i]; i++) {
     dst[i] = convnokludge(src[i]);
   }
   return (int)i;
@@ -225,7 +225,7 @@ static int convNoKludgeToAmiga(char *dst, const char *src, unsigned len){
 int convUTF8ToAmiga(char *dst, const char *src, unsigned len){
   unsigned si, di;
 
-  for(si=0, di=0; src[si] && si < len; si++, di++) {
+  for(si=0, di=0; si < len && src[si]; si++, di++) {
     if((src[si] & 0x80)) {
       int ret;
       ret = parseUTF8(dst + di, src, si, len);
@@ -304,7 +304,7 @@ static int convUTF8FromAmiga(char *dst, const char *src,
     /* We never generate code points with more than 2 bytes. */
     dstlen = srclen * 2;
   }
-  for(si=0, di=0; src[si] && si < srclen && di < dstlen; si++, di++) {
+  for(si=0, di=0; si < srclen && di < dstlen && src[si]; si++, di++) {
     if((src[si] & 0x80)) {
       unsigned char c;
 
