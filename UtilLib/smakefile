@@ -62,7 +62,7 @@ CommandParser.o: CommandParser.c CommandParser.h
 
 DateUtils.o: DateUtils.c DateUtils.h
 
-UserDataUtils.o: UserDataUtils.c UserDataUtils.h
+UserDataUtils.o: UserDataUtils.c UserDataUtils.h UserMessageUtils.h
 
 UserMessageUtils.o: UserMessageUtils.c UserMessageUtils.h
 

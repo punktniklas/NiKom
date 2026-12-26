@@ -11,6 +11,7 @@
 #include "NiKomLib.h"
 #include "Startup.h"
 #include "Config.h"
+#include "UserMessageUtils.h"
 
 #include "Shutdown.h"
 
@@ -55,6 +56,13 @@ void freegroupmem(void) {
 	}
 }
 
+void freeusermessagesmem(void) {
+	int x;
+	for(x=0;x<MAXNOD;x++) {
+		ClearUserMessages(x);
+	}
+}
+
 void cleanup(int exitCode,char *errorMsg) {
   if(rexxport) {
     RegisterARexxFunctionHost(FALSE);
@@ -67,6 +75,7 @@ void cleanup(int exitCode,char *errorMsg) {
     if(exitCode == OK) {
       writeinfo();
     }
+    freeusermessagesmem();
     freegroupmem();
     freefilemem();
     FreeAllConfigs(Servermem->cfg);

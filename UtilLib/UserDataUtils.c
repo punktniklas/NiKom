@@ -6,6 +6,7 @@
 #include "Logging.h"
 
 #include "UserDataUtils.h"
+#include "UserMessageUtils.h"
 #include "UserNotificationHooks.h"
 
 extern struct System *Servermem;
@@ -134,6 +135,7 @@ int doAllocateUserDataSlot(int nodeId, int userId) {
     if(isSlotInUse(slot, nodeId)) {
       continue;
     }
+    ClearUserMessages(slot);
     Servermem->nodeInfo[nodeId].userDataSlot = slot;
     return 2;
   }
@@ -149,8 +151,12 @@ int AllocateUserDataSlot(int nodeId, int userId) {
 }
 
 void doReleaseUserDataSlot(int nodeId) {
+  int slot = Servermem->nodeInfo[nodeId].userDataSlot;
   Servermem->nodeInfo[nodeId].userLoggedIn = -1;
   Servermem->nodeInfo[nodeId].userDataSlot = -1;
+  if(slot >= 0 && slot < MAXNOD && !isSlotInUse(slot, nodeId)) {
+    ClearUserMessages(slot);
+  }
 }
 
 void ReleaseUserDataSlot(int nodeId) {
