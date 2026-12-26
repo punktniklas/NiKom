@@ -27,7 +27,6 @@
 #define EXIT_ERROR	128
 #define EXIT_OK	0
 #define NOCARRIER 32
-#define EFFECTIVE_USER  (inloggad == -1 ? &g_preLoginUserData : &Servermem->userData[g_userDataSlot])
 
 struct IOStdReq *conwritereq=NULL;
 struct MsgPort *conwriteport=NULL;
