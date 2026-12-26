@@ -233,12 +233,12 @@ int radmot(void) {
 }
 
 int andmot(void) {
-  int confId, tmpConfId, permissionsNarrowed = FALSE, mad,
+  int confId, tmpConfId, permissionsNarrowed = FALSE, sortChanged, mad,
     clearMembership, setPermission, userChanged, ch, i, isCorrect, needsWrite;
   struct ShortUser *shortUser;
   struct FidoDomain *domain;
   struct User *user;
-  struct Mote tmpConf, *conf;
+  struct Mote tmpConf, *conf, *searchConf;
 
   if((confId = parsemot(argument)) == -1) {
     SendString("\r\n\n%s\r\n\n", CATSTR(MSG_GO_NO_SUCH_FORUM));
@@ -427,7 +427,23 @@ int andmot(void) {
       return 0;
     }
   }
+  if(getmotpek(confId) != conf) {
+    return 0;
+  }
+  sortChanged = (conf->sortpri != tmpConf.sortpri);
+  tmpConf.mot_node = conf->mot_node;
   memcpy(conf, &tmpConf, sizeof(struct Mote));
+  if(sortChanged) {
+    Remove((struct Node *)conf);
+    ITER_EL(searchConf, Servermem->mot_list, mot_node, struct Mote *) {
+      if(searchConf->sortpri > conf->sortpri) {
+        break;
+      }
+    }
+    searchConf = (struct Mote *)searchConf->mot_node.mln_Pred;
+    Insert((struct List *)&Servermem->mot_list, (struct Node *)conf,
+           (struct Node *)searchConf);
+  }
   writemeet(conf);
   if(!permissionsNarrowed) {
     return 0;
