@@ -5,8 +5,6 @@
 
 #include "InfoFiles.h"
 
-#define EFFECTIVE_USER  (inloggad == -1 ? &g_preLoginUserData : &Servermem->userData[g_userDataSlot])
-
 extern struct System *Servermem;
 extern int nodnr, g_userDataSlot, inloggad;
 extern struct User g_preLoginUserData;
