@@ -381,8 +381,13 @@ int skapmot(void) {
   Insert((struct List *)&Servermem->mot_list, (struct Node *)newConf,
          (struct Node *)searchConf);
   writemeet(newConf);
+  if(newConf->type == MOTE_FIDO) {
+    ReScanFidoConf(newConf, 0);
+  }
 
   if((newConf->status & AUTOMEDLEM) && !(newConf->status & SKRIVSTYRT)) {
+    BAMSET(CURRENT_USER->motratt, newConf->nummer);
+    BAMSET(CURRENT_USER->motmed, newConf->nummer);
     return 0;
   }
   if(newConf->status & SUPERHEMLIGT) {
@@ -420,9 +425,6 @@ int skapmot(void) {
 
     BAMSET(CURRENT_USER->motratt, newConf->nummer);
   BAMSET(CURRENT_USER->motmed, newConf->nummer);
-  if(newConf->type == MOTE_FIDO) {
-    ReScanFidoConf(newConf, 0);
-  }
   return 0;
 }
 
