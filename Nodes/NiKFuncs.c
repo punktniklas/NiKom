@@ -633,7 +633,6 @@ void trimLowestPossibleUnreadTextsForFido(void) {
 
 void connection(void) {
   char tellstr[100];
-  ClearUserMessages(g_userDataSlot);
   NewList((struct List *)&aliaslist);
   trimLowestPossibleUnreadTextsForFido();
   time(&logintime);
