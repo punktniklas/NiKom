@@ -457,6 +457,12 @@ int download(void) {
         }
 }
 
+static void freeTransferFiles(void) {
+  struct TransferFiles *tf;
+  while((tf=(struct TransferFiles *)RemHead((struct List *)&tf_list)))
+    FreeMem(tf,sizeof(struct TransferFiles));
+}
+
 int upload(void) {
   int area, ret, editret, dirnr, writeLong, isCorrect;
   long tid;
@@ -494,8 +500,7 @@ int upload(void) {
   Servermem->nodeInfo[nodnr].currentConf = area;
   Servermem->nodeInfo[nodnr].currentActivity = NULL;
   if((ret=recbinfile(Servermem->cfg->ultmp))) {
-    while((tf=(struct TransferFiles *)RemHead((struct List *)&tf_list)))
-      FreeMem(tf,sizeof(struct TransferFiles));
+    freeTransferFiles();
     if(ImmediateLogout()) {
       return 1;
     }
@@ -513,7 +518,7 @@ int upload(void) {
       for(;;) {
         puttekn(errbuff,-1);
         puttekn("\r\nNytt namn: ",-1);
-        if(getstring(EKO,40,NULL)) { DeleteFile(xprfilnamn); return(1); }
+        if(getstring(EKO,40,NULL)) { DeleteFile(xprfilnamn); freeTransferFiles(); return(1); }
         if(!inmat[0]) continue;
         if(valnamn(inmat,area,errbuff)) break;
       }
@@ -544,11 +549,13 @@ int upload(void) {
     sprintf(outbuffer,"\r\n\r\nFilnamn: %s", filnamn);
     puttekn(outbuffer,-1);
     puttekn("\r\nVilken status ska behövas för att ladda ner filen? (0)",-1);
-    if(getstring(EKO,3,NULL)) { FreeMem(allokpek,sizeof(struct Fil)); return(1); }
+    if(getstring(EKO,3,NULL)) { FreeMem(allokpek,sizeof(struct Fil)); freeTransferFiles(); return(1); }
     allokpek->status=atoi(inmat);
     if(CURRENT_USER->status >= Servermem->cfg->st.filer) {
       if(GetYesOrNo("\n\r", "Ska filen valideras?", NULL, NULL, "Ja", "Nej", NULL,
                     TRUE, &isCorrect)) {
+        FreeMem(allokpek,sizeof(struct Fil));
+        freeTransferFiles();
         return 1;
       }
       if(!isCorrect) {
@@ -556,6 +563,8 @@ int upload(void) {
       }
       if(GetYesOrNo("\n\r", "Ska filen ha fri download?", NULL, NULL, "Ja", "Nej", NULL,
                     FALSE, &isCorrect)) {
+        FreeMem(allokpek,sizeof(struct Fil));
+        freeTransferFiles();
         return 1;
       }
       if(isCorrect) {
@@ -564,9 +573,9 @@ int upload(void) {
     } else if(Servermem->cfg->cfgflags & NICFG_VALIDATEFILES) allokpek->flaggor|=FILE_NOTVALID;
     SendInfoFile("FileKeyHelp.txt", 0);
     puttekn("\r\nVilka söknycklar ska filen ha? (? för att få en lista)\r\n",-1);
-    if(editkey(allokpek->nycklar)) { FreeMem(allokpek,sizeof(struct Fil)); return(1); }
+    if(editkey(allokpek->nycklar)) { FreeMem(allokpek,sizeof(struct Fil)); freeTransferFiles(); return(1); }
     puttekn("\r\nBeskrivning:\r\n",-1);
-    if(getstring(EKO,70,NULL)) { FreeMem(allokpek,sizeof(struct Fil)); return(1); }
+    if(getstring(EKO,70,NULL)) { FreeMem(allokpek,sizeof(struct Fil)); freeTransferFiles(); return(1); }
     strcpy(allokpek->beskr,inmat);
     dirnr = ChooseDirectoryInFileArea(
                                       area, allokpek->nycklar, allokpek->size);
@@ -598,11 +607,12 @@ int upload(void) {
     if(GetYesOrNo("\r\n\n", "Vill du skriva en längre beskrivning?",
                   "j", "n", "Ok, går in i editorn.", "Nej", "\r\n\n",
                   TRUE, &writeLong)) {
+      freeTransferFiles();
       return 1;
     }
 
     if(writeLong) {
-      if((editret=edittext(NULL))==1) return(1);
+      if((editret=edittext(NULL))==1) { freeTransferFiles(); return(1); }
       else if(editret==2) continue;
       sprintf(nikfilename,"%slongdesc/%s.long",Servermem->areor[area].dir[dirnr],filnamn);
       if(!(fp=fopen(nikfilename,"w"))) {
@@ -626,8 +636,7 @@ int upload(void) {
     }
   }
   
-  while((tf=(struct TransferFiles *)RemHead((struct List *)&tf_list)))
-    FreeMem(tf,sizeof(struct TransferFiles));
+  freeTransferFiles();
   
   return(0);
 }
