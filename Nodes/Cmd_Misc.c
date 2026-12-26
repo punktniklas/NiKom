@@ -22,7 +22,7 @@ extern int inloggad;
 
 void Cmd_ShowInfo(void) {
   struct AnchorPath *anchor;
-  char fileName[100], pattern[100];
+  char fileName[128], pattern[80];
 
   SendString("\r\n\n");
   if(!argument[0]) {
@@ -30,8 +30,10 @@ void Cmd_ShowInfo(void) {
     return;
   }
   if((anchor = AllocMem(sizeof(struct AnchorPath), MEMF_CLEAR))) {
-    sprintf(pattern,"%s#?.txt", argument);
+    sprintf(pattern,"%.64s#?.txt", argument);
     if(MatchFirst(CreateLocalizedInfoFilePath(pattern, fileName), anchor)) {
+      MatchEnd(anchor);
+      FreeMem(anchor, sizeof(struct AnchorPath));
       SendString("\r\n\n%s\r\n", CATSTR(MSG_INFO_NO_SUCH_FILE));
       return;
     }
