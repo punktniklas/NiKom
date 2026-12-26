@@ -328,8 +328,8 @@ void motesinfo(struct RexxMsg *mess) {
 
 void chgmote(struct RexxMsg *mess)
 {
-	int nummer, ok = 0;
-	struct Mote *motpek;
+	int nummer, newpri, ok = 0;
+	struct Mote *motpek, *searchpek;
 
 	if((!mess->rm_Args[1]) || (!mess->rm_Args[2]) || (!mess->rm_Args[3]))
 	{
@@ -382,7 +382,17 @@ void chgmote(struct RexxMsg *mess)
 			strncpy(motpek->origin, mess->rm_Args[3], 69);
 			break;
 		case 'p' : case 'P' :
-			motpek->sortpri = atoi(mess->rm_Args[3]);
+			newpri = atoi(mess->rm_Args[3]);
+			if(motpek->sortpri != newpri) {
+				motpek->sortpri = newpri;
+				Remove((struct Node *)motpek);
+				ITER_EL(searchpek, Servermem->mot_list, mot_node, struct Mote *) {
+					if(searchpek->sortpri > motpek->sortpri) break;
+				}
+				searchpek = (struct Mote *)searchpek->mot_node.mln_Pred;
+				Insert((struct List *)&Servermem->mot_list, (struct Node *)motpek,
+				       (struct Node *)searchpek);
+			}
 			ok = 1;
 			break;
 		case 'r' : case 'R' :
