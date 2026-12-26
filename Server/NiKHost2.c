@@ -103,7 +103,8 @@ void rexxnodeinfo(struct RexxMsg *mess) {
   }
   switch(mess->rm_Args[2][0]) {
   case 'a' : case 'A' :
-    strcpy(str, Servermem->nodeInfo[nodeId].currentActivity);
+    strcpy(str, Servermem->nodeInfo[nodeId].currentActivity
+                  ? Servermem->nodeInfo[nodeId].currentActivity : "");
     break;
   case 'c' : case 'C' :
     strcpy(str, Servermem->nodeInfo[nodeId].callerId);
@@ -145,7 +146,7 @@ void rexxnextfile(struct RexxMsg *mess) {
 		return;
 	}
 	area=atoi(mess->rm_Args[2]);
-	if(area<0 || area>MAXAREA || !Servermem->areor[area].namn[0]) {
+	if(area<0 || area>=Servermem->info.areor || !Servermem->areor[area].namn[0]) {
 		if(!(mess->rm_Result2=(long)CreateArgstring("-1",strlen("-1"))))
 		printf("Kunde inte allokera en ArgString\n");
 		mess->rm_Result1=0;
@@ -182,7 +183,7 @@ void rexxnextpatternfile(struct RexxMsg *mess)
 	}
 	area=atoi(mess->rm_Args[2]);
 
-	if(area<0 || area>MAXAREA || !Servermem->areor[area].namn[0]) {
+	if(area<0 || area>=Servermem->info.areor || !Servermem->areor[area].namn[0]) {
 		if(!(mess->rm_Result2=(long)CreateArgstring("-1",strlen("-1"))))
 		printf("Kunde inte allokera en ArgString\n");
 		mess->rm_Result1=0;
@@ -240,7 +241,7 @@ void rexxraderafil(struct RexxMsg *mess) {
                 return;
         }
         area=atoi(mess->rm_Args[2]);
-        if(area<0 || area>MAXAREA || !Servermem->areor[area].namn[0]) {
+        if(area<0 || area>=Servermem->info.areor || !Servermem->areor[area].namn[0]) {
                 if(!(mess->rm_Result2=(long)CreateArgstring("-1",strlen("-1"))))
                 printf("Kunde inte allokera en ArgString\n");
                 mess->rm_Result1=0;
@@ -387,7 +388,7 @@ void createtext(struct RexxMsg *mess) {
         mess->rm_Result1=0;
         if(komtill!=-1) {
                 x=0;
-                while(komhead.kom_i[x]!=-1 && x<MAXKOM) x++;
+                while(x<MAXKOM && komhead.kom_i[x]!=-1) x++;
                 if(x==MAXKOM) return;
                 komhead.kom_i[x]=nmess.data;
                 komhead.kom_av[x]=sparhead.person;
@@ -627,7 +628,7 @@ void nextunread(struct RexxMsg *mess) {
     return;
   }
 
-  if(GetLoggedInUser(userId, &unreadTexts)) {
+  if(!GetLoggedInUser(userId, &unreadTexts)) {
     if(!ReadUnreadTexts(&unreadTextsBuf, userId)) {
       SetRexxResultString(mess, "-4");
       return;
@@ -816,7 +817,7 @@ void movefile(struct RexxMsg *mess) {
                 return;
         }
         area=atoi(mess->rm_Args[2]);
-        if(area<0 || area>=Servermem->info.areor || !Servermem->areor[area].namn) {
+        if(area<0 || area>=Servermem->info.areor || !Servermem->areor[area].namn[0]) {
                 if(!(mess->rm_Result2=(long)CreateArgstring("-1",strlen("-1"))))
                 printf("Kunde inte allokera en ArgString\n");
                 mess->rm_Result1=0;
@@ -829,7 +830,7 @@ void movefile(struct RexxMsg *mess) {
                 return;
         }
         nyarea=atoi(mess->rm_Args[3]);
-        if(nyarea<0 || nyarea>=Servermem->info.areor || !Servermem->areor[nyarea].namn) {
+        if(nyarea<0 || nyarea>=Servermem->info.areor || !Servermem->areor[nyarea].namn[0]) {
                 if(!(mess->rm_Result2=(long)CreateArgstring("-3",strlen("-3"))))
                 printf("Kunde inte allokera en ArgString\n");
                 mess->rm_Result1=0;
@@ -855,10 +856,10 @@ void movefile(struct RexxMsg *mess) {
         filpek->dir = x;
 
         /* Lägg in filen sorterad i nya arean */
-        for(sokpek=Servermem->areor[nyarea].ar_list.mlh_Head;sokpek;sokpek=sokpek->mln_Succ) {
+        for(sokpek=Servermem->areor[nyarea].ar_list.mlh_Head;sokpek->mln_Succ;sokpek=sokpek->mln_Succ) {
             if(((struct Fil *)sokpek)->tid>filpek->tid) break;
         }
-        if(sokpek) Insert((struct List *)&Servermem->areor[nyarea].ar_list,(struct Node *)filpek,(struct Node *)sokpek->mln_Pred);
+        if(sokpek->mln_Succ) Insert((struct List *)&Servermem->areor[nyarea].ar_list,(struct Node *)filpek,(struct Node *)sokpek->mln_Pred);
         else AddTail((struct List *)&Servermem->areor[nyarea].ar_list,(struct Node *)filpek);
 
         /* Klart, skriv filinformationen */
@@ -887,7 +888,7 @@ void chgfile(struct RexxMsg *mess) {
                 return;
         }
         area=atoi(mess->rm_Args[4]);
-        if(area<0 || area>=Servermem->info.areor || !Servermem->areor[area].namn) {
+        if(area<0 || area>=Servermem->info.areor || !Servermem->areor[area].namn[0]) {
                 if(!(mess->rm_Result2=(long)CreateArgstring("-1",strlen("-1"))))
                 printf("Kunde inte allokera en ArgString\n");
                 mess->rm_Result1=0;

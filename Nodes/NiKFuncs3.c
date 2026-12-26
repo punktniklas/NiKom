@@ -522,7 +522,8 @@ void vilka(void) {
     SendString("%s #%-2d «name»%-40s«reset» %c %7s\n\r",
                CATSTR(MSG_WHO_NODE), i,
                name,
-               HasUnreadUserMessages(Servermem->nodeInfo[i].userDataSlot) ? '*' : ' ',
+               (userLoggedIn && Servermem->nodeInfo[i].userDataSlot >= 0
+                && HasUnreadUserMessages(Servermem->nodeInfo[i].userDataSlot)) ? '*' : ' ',
                (idle < 60 && userLoggedIn) ? (const char *)CATSTR(MSG_WHO_ACTIVE) : FormatDuration(idle, idlebuf));
 
     if(!verbose) {
@@ -571,7 +572,8 @@ void vilka(void) {
       }
       break;
     case GORNGTANNAT :
-      strcpy(actionbuf, Servermem->nodeInfo[i].currentActivity);
+      strcpy(actionbuf, Servermem->nodeInfo[i].currentActivity
+                          ? Servermem->nodeInfo[i].currentActivity : "");
       break;
     case UPLOAD :
       if(!Servermem->areor[Servermem->nodeInfo[i].currentConf].namn[0]
@@ -849,7 +851,7 @@ int dumpatext(void) {
   char *dumpfil,foostr[82],filename[40];
 
   if(!IzDigit(argument[0])) {
-    SendString("\r\n\n%s\r\n\n");
+    SendString("\r\n\n%s\r\n\n", CATSTR(MSG_DUMP_TEXT_SYNTAX));
     return 0;
   }
   tnr = atoi(argument);

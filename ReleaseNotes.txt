@@ -17,6 +17,34 @@
 - Fixed char array struct initialization in KOM.c ("" instead of NULL).
 - Normalized path and filename casing across DistrSkeleton and source
   files (DatoCfg, NiKom:, rexx/, ExtKom520.nik).
+- Fixed ARexx NextUnread() crash for offline users and stale unread state
+  for logged-in users.
+- Fixed NULL activity crashes in ARexx NodeInfo() and "Who -v", and false
+  unread message markers on idle nodes in "Who -a".
+- Fixed file-area bounds, deleted-area checks, and MoveFile() list
+  insertion in Server and Nodes, and required an active area in
+  "File Status" and "Validate File".
+- Fixed global file-area lookup, paths, permission checks, and debug
+  output in "Download -g".
+- Preserved live list links when saving changes in "Edit Area" and
+  "Edit Group" so concurrent additions or deletions do not corrupt the
+  area or group lists.
+- Fixed MAXKOM reply-array bounds in pushTextRepliesToStack() and when
+  reading, linking, moving, grabbing, or creating texts with all 15 reply
+  slots filled.
+- Fixed edit_list transfer and carrier-drop cleanup when writing FidoNet
+  netmail in fido_brev().
+- Closed leaked letter file handles on permission denial in visabrev()
+  and visafidobrev().
+- Fixed missing format arguments in "Dump Text", "Delete File",
+  "List Mail", and StyleSheets.cfg error logging, and removed unused
+  trailing SendString arguments.
+- Fixed a stack buffer overflow when rendering 20+ character stylesheet
+  tags.
+- Fixed fputs() error checks in NiKOffline.c and NiKTransfer.c to compare
+  against EOF.
+- Added the AmigaDOS-to-Unix epoch offset to getft() in Nodes/compat.c
+  for GCC builds.
 
 ---------------------------------------------------------------------------
                          NiKom v2.6.0, 2021-05-08

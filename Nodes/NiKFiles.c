@@ -576,8 +576,9 @@ int andraarea(void) {
           return 0;
         }
 
-	memcpy(&Servermem->areor[arnr],&tempar,sizeof(struct Area));
 	NiKForbid();
+	tempar.ar_list = Servermem->areor[arnr].ar_list;
+	memcpy(&Servermem->areor[arnr],&tempar,sizeof(struct Area));
 	if(!(fh=Open("NiKom:DatoCfg/Areor.dat",MODE_OLDFILE))) {
 		puttekn("\r\n\nKunde inte öppna Areor.dat\r\n",-1);
 		NiKPermit();
@@ -741,7 +742,7 @@ void radfil(void) {
 		return;
 	}
 
-        SendString("\r\n\nRadera filen %s?");
+        SendString("\r\n\nRadera filen %s?", letpek->namn);
         if(GetYesOrNo(NULL, NULL, NULL, NULL, "Ja", "Nej", "\r\n", FALSE, &isCorrect)) {
           return;
         }
@@ -1043,7 +1044,7 @@ int sokfil(void) {
 	return(0);
 }
 
-struct Fil *parsefilallareas(char *skri)
+struct Fil *parsefilallareas(char *skri, int *areaout)
 {
 	int x;
 
@@ -1052,10 +1053,13 @@ struct Fil *parsefilallareas(char *skri)
 	for(x=0;x<Servermem->info.areor;x++)
 	{
 		if(!Servermem->areor[x].namn[0] || !arearatt(x, inloggad, CURRENT_USER)) continue;
-		if(Servermem->areor[x].flaggor & AREA_NODOWNLOAD) continue;
+		if((Servermem->areor[x].flaggor & AREA_NODOWNLOAD) && (CURRENT_USER->status < Servermem->cfg->st.laddaner)) continue;
 
 		fil = parsefil(skri, x);
-		if(fil) return fil;
+		if(fil) {
+			if(areaout) *areaout = x;
+			return fil;
+		}
 	}
 	return NULL;
 }
@@ -1096,12 +1100,12 @@ int area;
 	return(NULL);
 }
 
-void raisefiledl(struct Fil *filpek) {
+void raisefiledl(int area, struct Fil *filpek) {
 	long tid;
 	time(&tid);
 	filpek->downloads++;
 	filpek->senast_dl=tid;
-	if(updatefile(area2,filpek)) {
+	if(updatefile(area,filpek)) {
 		puttekn("\r\n\nKunde inte skriva till datafilen!\r\n",-1);
 		return;
 	}
@@ -1113,6 +1117,10 @@ void filstatus(void) {
 	struct tm *ts;
 	int x;
 	char fullpath[100];
+	if(area2==-1) {
+		puttekn("\r\n\nDu befinner dig inte i någon area!\r\n",-1);
+		return;
+	}
 	if(!argument[0]) {
 		puttekn("\r\n\nSkriv: Filstatus <filnamn>\r\n",-1);
 		return;
@@ -1253,6 +1261,10 @@ int editkey(char *bitmap) {
 
 void validerafil(void) {
 	struct Fil *valfil;
+	if(area2==-1) {
+		puttekn("\r\n\nDu befinner dig inte i någon area!\r\n",-1);
+		return;
+	}
 	if(!argument[0]) {
 		puttekn("\n\n\rSkriv: Validera Fil <filnamn>\n\r",-1);
 		return;

@@ -444,6 +444,7 @@ int andragrupp(void) {
     return 0;
   }
 
+  tmpUserGroup.grupp_node = userGroup->grupp_node;
   memcpy(userGroup, &tmpUserGroup, sizeof(struct UserGroup));
   writegrupp(groupId, userGroup);
   return 0;
@@ -854,7 +855,7 @@ int rek_flyttagren(int rootTextId, int count, int targetConfId) {
   }
   SetConferenceForText(rootTextId, targetConfId, TRUE);
   count++;
-  while(commentIn[i] != -1 && i < MAXKOM) {
+  while(i < MAXKOM && commentIn[i] != -1) {
     count = rek_flyttagren(commentIn[i], count, targetConfId);
     i++;
   }

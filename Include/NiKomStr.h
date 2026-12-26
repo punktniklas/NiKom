@@ -454,6 +454,7 @@ struct TransferFiles {
         struct MinNode node;
         struct Fil *filpek;
         long cps;
+        int area;
         char path[123],sucess, Filnamn[257];
 };
 #endif /* NIKOMSTR_H */

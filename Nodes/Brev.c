@@ -236,6 +236,7 @@ void visabrev(int brev,int anv) {
   if(!tillmig && inloggad != atoi(brevread.from)
      && CURRENT_USER->status < Servermem->cfg->st.brev) {
     SendString("\n\n\r%s\n\r", CATSTR(MSG_MAIL_NO_READ_PERM));
+    Close(fh);
     return;
   }
   CURRENT_USER->read++;
@@ -287,6 +288,7 @@ void visafidobrev(struct ReadLetter *brevread, BPTR fh, int brev, int anv) {
   char textbuf[100];
   if(anv != inloggad && CURRENT_USER->status < Servermem->cfg->st.brev) {
     SendString("\n\n\rDu har inte rätt att läsa det brevet!\n\r");
+    Close(fh);
     return;
   }
   CURRENT_USER->read++;
@@ -615,12 +617,15 @@ int fido_brev(char *tillpers,char *adr,struct Mote *motpek) {
   }
   
   NewList((struct List *)&ft.text);
-  first =  edit_list.mlh_Head;
-  last = edit_list.mlh_TailPred;
-  ft.text.mlh_Head = first;
-  ft.text.mlh_TailPred = last;
-  last->mln_Succ = (struct MinNode *)&ft.text.mlh_Tail;
-  first->mln_Pred = (struct MinNode *)&ft.text;
+  if(edit_list.mlh_Head->mln_Succ) {
+    first = edit_list.mlh_Head;
+    last = edit_list.mlh_TailPred;
+    ft.text.mlh_Head = first;
+    ft.text.mlh_TailPred = last;
+    last->mln_Succ = (struct MinNode *)&ft.text.mlh_Tail;
+    first->mln_Pred = (struct MinNode *)&ft.text;
+    NewList((struct List *)&edit_list);
+  }
   if(tillpers) {
     textId = WriteFidoTextTags(&ft,WFT_MailDir,Servermem->cfg->fidoConfig.matrixDirs[i].path,
                                WFT_Domain,fd->domain,
@@ -643,6 +648,9 @@ int fido_brev(char *tillpers,char *adr,struct Mote *motpek) {
   if(GetYesOrNo(NULL, CATSTR(MSG_MAIL_FIDO_WANT_COPY),
                 NULL, NULL, CATSTR(MSG_COMMON_YES), CATSTR(MSG_COMMON_NO), "\r\n\n",
                 FALSE, &wantCopy)) {
+    while((first=(struct MinNode *)RemHead((struct List *)&ft.text))) {
+      FreeMem(first,sizeof(struct EditLine));
+    }
     return 1;
   }
   if(wantCopy) {
@@ -652,7 +660,6 @@ int fido_brev(char *tillpers,char *adr,struct Mote *motpek) {
   while((first=(struct MinNode *)RemHead((struct List *)&ft.text))) {
     FreeMem(first,sizeof(struct EditLine));
   }
-  NewList((struct List *)&edit_list);
   return 0;
 }
 
@@ -955,7 +962,7 @@ void listabrev(void) {
       sendRet = SendString("«name»%-34s«number»%5d«reset» %s «subject»%s«reset»\r\n",
                            listhead.from, i, listhead.date, listhead.subject);
     } else {
-      sendRet = SendString("%s\r\n", CATSTR(MSG_MAIL_LIST_UNKNOWN), i);
+      sendRet = SendStringCat("%s\r\n", CATSTR(MSG_MAIL_LIST_UNKNOWN), i);
     }
     if(sendRet) {
       return;

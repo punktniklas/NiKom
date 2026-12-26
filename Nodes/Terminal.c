@@ -291,7 +291,7 @@ int GetStringX(int echo, int maxchrs, char *defaultStr,
         continue;
       }
       if(echo) {
-        SendStringNoBrk("\x1b\x5b\x44\x1b\x5b\x50",-1,0);
+        SendStringNoBrk("\x1b\x5b\x44\x1b\x5b\x50");
       }
       memmove(&inmat[pos - 1], &inmat[pos], size - pos);
       pos--;
@@ -325,7 +325,7 @@ int GetStringX(int echo, int maxchrs, char *defaultStr,
         continue;
       }
       if(echo) {
-        SendStringNoBrk("\x1b\x5b\x44",-1,0);
+        SendStringNoBrk("\x1b\x5b\x44");
       }
       pos--;
     } else if(ch == GETCHAR_RIGHT) {
@@ -333,7 +333,7 @@ int GetStringX(int echo, int maxchrs, char *defaultStr,
         continue;
       }
       if(echo) {
-        SendStringNoBrk("\x1b\x5b\x43",-1,0);
+        SendStringNoBrk("\x1b\x5b\x43");
       }
       pos++;
     } else if(ch == GETCHAR_UP) {

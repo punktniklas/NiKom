@@ -249,7 +249,7 @@ int main(int argc, char **argv) {
     freealiasmem();
   panik:
     nodestate = 0;
-    SendString("\r\n\nOne more login? (Y/n)",-1);
+    SendString("\r\n\nOne more login? (Y/n)");
   } while((ch = GetChar()) != 'n' && ch != 'N');
   cleanup(EXIT_OK,"");
   return 0;
