@@ -617,15 +617,22 @@ void rexxrecbinfile(struct RexxMsg *mess) {
   Servermem->nodeInfo[nodnr].currentActivity = NULL;
 
   if(recbinfile(hittaefter(mess->rm_Args[0]))) {
+    while((tf=(struct TransferFiles *)RemHead((struct List *)&tf_list)))
+      FreeMem(tf,sizeof(struct TransferFiles));
     SetRexxErrorResult(mess, ImmediateLogout() ? 100 : 10);
     return;
   }
   buf[0] = '\0';
   ITER_EL(tf, tf_list, node, struct TransferFiles *) {
-    strcat(buf,FilePart(tf->Filnamn));
-    strcat(buf,(char *)" ");
+    char *part = FilePart(tf->Filnamn);
+    if(strlen(buf) + strlen(part) + 2 <= sizeof(buf)) {
+      strcat(buf, part);
+      strcat(buf, (char *)" ");
+    }
   }
-  buf[strlen(buf)-1] = '\0';
+  if(buf[0] != '\0') {
+    buf[strlen(buf)-1] = '\0';
+  }
 
   while((tf=(struct TransferFiles *)RemHead((struct List *)&tf_list)))
     FreeMem(tf,sizeof(struct TransferFiles));
