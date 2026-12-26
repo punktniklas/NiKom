@@ -24,7 +24,7 @@ char *FindNextWord(char *str) {
  */
 char *CopyOneWord(char *dst, char *src) {
   int i;
-  for(i = 0; !IzSpace(src[i]); i++) {
+  for(i = 0; src[i] != '\0' && !IzSpace(src[i]); i++) {
     dst[i] = src[i];
   }
   dst[i] = '\0';
@@ -125,7 +125,7 @@ int InputMatchesWord(char *input, char *str) {
     if(IzSpace(input[i]) || input[i] == '\0') {
       return 1;
     }
-    if(input[i] != '*' && ToUpper(input[i]) != ToUpper(str[i])) {
+    if(str[i] == '\0' || (input[i] != '*' && ToUpper(input[i]) != ToUpper(str[i]))) {
       return 0;
     }
   }
