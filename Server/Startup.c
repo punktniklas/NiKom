@@ -314,6 +314,7 @@ void readGroupData(void) {
       }
     }
     if(!userGroup->namn[0]) {
+      FreeMem(userGroup, sizeof(struct UserGroup));
       x++;
       continue;
     }
@@ -348,6 +349,7 @@ void readConferenceData(void) {
       break;
     }
     if(!newConf->diskConf.namn[0]) {
+      FreeMem(newConf, sizeof(struct ExtMote));
       x++;
       continue;
     }
@@ -636,7 +638,7 @@ void readFileAreaFiles(void) {
       }
       if((readlen = Read(fh, newFile, sizeof(struct DiskFil)))
          != sizeof(struct DiskFil)) {
-        FreeMem(newFile, sizeof(struct DiskFil));
+        FreeMem(newFile, sizeof(struct Fil));
         Close(fh);
         if(readlen != 0) {
           cleanup(EXIT_ERROR, "Error reading Areor/x.dat");
@@ -646,6 +648,7 @@ void readFileAreaFiles(void) {
       newFile->index = index++;
       if(newFile->namn[0] == 0) {
         // File is deleted
+        FreeMem(newFile, sizeof(struct Fil));
         continue;
       }
       ITER_EL(searchFile, Servermem->areor[i].ar_list, f_node, struct Fil *) {
