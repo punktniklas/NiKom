@@ -233,7 +233,7 @@ int radmot(void) {
 }
 
 int andmot(void) {
-  int confId, tmpConfId, permissionsNarrowed = FALSE, sortChanged, mad,
+  int confId, tmpConfId, permissionsNarrowed = FALSE, sortChanged, dirChanged, mad,
     clearMembership, setPermission, userChanged, ch, i, isCorrect, needsWrite;
   struct ShortUser *shortUser;
   struct FidoDomain *domain;
@@ -431,6 +431,7 @@ int andmot(void) {
     return 0;
   }
   sortChanged = (conf->sortpri != tmpConf.sortpri);
+  dirChanged = (conf->type == MOTE_FIDO && strcmp(conf->dir, tmpConf.dir) != 0);
   tmpConf.mot_node = conf->mot_node;
   memcpy(conf, &tmpConf, sizeof(struct Mote));
   if(sortChanged) {
@@ -445,6 +446,9 @@ int andmot(void) {
            (struct Node *)searchConf);
   }
   writemeet(conf);
+  if(dirChanged) {
+    ReScanFidoConf(conf, 0);
+  }
   if(!permissionsNarrowed) {
     return 0;
   }
