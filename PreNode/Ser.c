@@ -43,7 +43,7 @@ int inloggad, g_userDataSlot = -1, getty,gettybps,relogin=FALSE,ypos,xpos,ysize,
 struct User g_preLoginUserData;
 struct UnreadTexts g_newUserUnreadTexts;
 
-extern char commandhistory[], inmat[], outbuffer[];
+extern char commandhistory[10][1025], inmat[], outbuffer[];
 extern int hangupdelay, dtespeed, highbaud, nodnr, nodestate;
 extern struct System *Servermem;
 
@@ -244,7 +244,7 @@ int main(int argc,char *argv[]) {
     if(Servermem->cfg->ar.preinlogg) sendrexx(Servermem->cfg->ar.preinlogg);
     car=TRUE;
     g_preLoginUserData.chrset = 0;
-    memset(commandhistory,0,1000);
+    memset(commandhistory,0,sizeof(commandhistory));
     going=1;
     newUser = FALSE;
     while(going && going<=Servermem->cfg->logintries) {

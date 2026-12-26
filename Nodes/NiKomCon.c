@@ -50,7 +50,7 @@ char rexxportnamn[15], pubscreen[40], nikomnodeportnamn[15];
 int inloggad = -1, g_userDataSlot = -1, ypos, xpos, ysize, xsize;
 struct User g_preLoginUserData;
 struct UnreadTexts g_newUserUnreadTexts;
-extern char commandhistory[];
+extern char commandhistory[10][1025];
 
 static void freealiasmem(void) {
 	struct Alias *pekare;
@@ -145,7 +145,7 @@ int main(int argc, char **argv) {
     memset(&g_preLoginUserData, 0, sizeof(struct User));
     g_preLoginUserData.flaggor = Servermem->cfg->defaultflags;
     Servermem->nodeInfo[nodnr].lastActiveTime = time(NULL);
-    memset(commandhistory,0,1024);
+    memset(commandhistory,0,sizeof(commandhistory));
     sendfile("NiKom:Texter/Login.txt");
     if(Servermem->cfg->ar.preinlogg) sendautorexx(Servermem->cfg->ar.preinlogg);
     going=TRUE;

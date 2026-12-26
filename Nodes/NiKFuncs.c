@@ -47,7 +47,7 @@
 
 extern struct System *Servermem;
 extern int nodnr,inloggad,radcnt,rxlinecount, nodestate, g_userDataSlot;
-extern char inmat[],backspace[],commandhistory[][1024];
+extern char inmat[],backspace[],commandhistory[10][1025];
 extern struct ReadLetter brevread;
 extern struct MinList edit_list;
 
