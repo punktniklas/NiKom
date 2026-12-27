@@ -1043,7 +1043,7 @@ int sokfil(void) {
 	return(0);
 }
 
-struct Fil *parsefilallareas(char *skri)
+struct Fil *parsefilallareas(char *skri, int *areaout)
 {
 	int x;
 
@@ -1052,10 +1052,13 @@ struct Fil *parsefilallareas(char *skri)
 	for(x=0;x<Servermem->info.areor;x++)
 	{
 		if(!Servermem->areor[x].namn[0] || !arearatt(x, inloggad, CURRENT_USER)) continue;
-		if(Servermem->areor[x].flaggor & AREA_NODOWNLOAD) continue;
+		if((Servermem->areor[x].flaggor & AREA_NODOWNLOAD) && (CURRENT_USER->status < Servermem->cfg->st.laddaner)) continue;
 
 		fil = parsefil(skri, x);
-		if(fil) return fil;
+		if(fil) {
+			if(areaout) *areaout = x;
+			return fil;
+		}
 	}
 	return NULL;
 }
@@ -1096,12 +1099,12 @@ int area;
 	return(NULL);
 }
 
-void raisefiledl(struct Fil *filpek) {
+void raisefiledl(int area, struct Fil *filpek) {
 	long tid;
 	time(&tid);
 	filpek->downloads++;
 	filpek->senast_dl=tid;
-	if(updatefile(area2,filpek)) {
+	if(updatefile(area,filpek)) {
 		puttekn("\r\n\nKunde inte skriva till datafilen!\r\n",-1);
 		return;
 	}
