@@ -20,8 +20,8 @@ end
 
 row = 0
 do id=0 to antalmoten
-	if MeetInfo(row, 'n') ~= -1 then do
-		motesnummer.row = row
+	if MeetInfo(id, 'n') ~= -1 then do
+		motesnummer.row = id
 		row = row + 1
 	end
 end
