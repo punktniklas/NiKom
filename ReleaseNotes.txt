@@ -17,6 +17,59 @@
 - Fixed char array struct initialization in KOM.c ("" instead of NULL).
 - Normalized path and filename casing across DistrSkeleton and source
   files (DatoCfg, NiKom:, rexx/, ExtKom520.nik).
+- Fixed ARexx NextUnread() crash for offline users and stale unread state
+  for logged-in users.
+- Fixed NULL activity crashes in ARexx NodeInfo() and "Who -v", and false
+  unread message markers on idle nodes in "Who -a".
+- Fixed pre-login user-flag reads when pressing Delete or entering a
+  new-user password in PreNode and NiKomCon, and cleared the full
+  command history buffer between logins.
+- Fixed file-area bounds, deleted-area checks, and MoveFile() list
+  insertion in Server and Nodes, and required an active area in
+  "File Status" and "Validate File".
+- Fixed global file-area lookup, paths, permission checks, and debug
+  output in "Download -g".
+- Fixed carrier-drop memory leaks and filename buffer bounds in
+  "Upload" and the ARexx recbinfile command.
+- Preserved live list links when saving changes in "Edit Area",
+  "Edit Group", and "Edit Forum", and updated forum list ordering
+  immediately when changing sort priority in "Edit Forum" or ARexx
+  ChgMeet().
+- Fixed FidoNet forum message scanning on creation with automatic
+  membership and when changing a FidoNet forum's directory in
+  "Edit Forum".
+- Fixed deleted-forum and manual sort-value indexing in ExtKom520.nik
+  ("Sort Forums").
+- Fixed MAXKOM reply-array bounds in pushTextRepliesToStack() and when
+  reading, linking, moving, grabbing, or creating texts with all 15 reply
+  slots filled.
+- Fixed edit_list transfer and carrier-drop cleanup when writing FidoNet
+  netmail in fido_brev().
+- Fixed invalid FreeMem() register return in nikom.library's ARexx
+  Matrix2NiKom() entry point and FidoText memory leaks when
+  Matrix2NiKom() skips netmail messages.
+- Closed leaked letter file handles on permission denial in visabrev()
+  and visafidobrev().
+- Fixed buffer bounds and an AnchorPath memory leak on failed lookups in
+  "Info".
+- Fixed missing format arguments in "Dump Text", "Delete File",
+  "List Mail", and StyleSheets.cfg error logging, and removed unused
+  trailing SendString arguments.
+- Fixed a stack buffer overflow when rendering 20+ character stylesheet
+  tags.
+- Fixed NUL-termination bounds in CopyOneWord() and InputMatchesWord()
+  (preventing StyleCode heap overflows when loading StyleSheets.cfg),
+  out-of-bounds reads past single-character buffers in nikom.library
+  character-set conversions, and out-of-bounds string/quote-prefix
+  handling in ReadFidoText() and PreNode.
+- Fixed unread SayString memory leaks on slot release and server shutdown,
+  preserved queued Say messages when a user logs in on an additional node,
+  and fixed NiKServer startup FreeMem() sizing and deleted-record leaks
+  when loading groups, forums, and file areas.
+- Fixed fputs() error checks in NiKOffline.c and NiKTransfer.c to compare
+  against EOF.
+- Added the AmigaDOS-to-Unix epoch offset to getft() in Nodes/compat.c
+  for GCC builds.
 
 ---------------------------------------------------------------------------
                          NiKom v2.6.0, 2021-05-08
