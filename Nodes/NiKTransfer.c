@@ -52,7 +52,7 @@ struct Library *XProtocolBase;
 char zmodeminit[] = "TN OR B16 F0 AN DN KY SN RN PNiKom:Program/Amig",
 	xmodeminit[] = "T0,C1,K0";
 */
-char xprfilnamn[100];
+char xprfilnamn[257];
 long countbytes,filesize,cps, ulfiles;
 struct TransferFiles *currentfil;
 struct MinList tf_list;
@@ -188,7 +188,8 @@ static long __saveds __regargs nik_update(struct XPR_UPDATE *update) {
 	if(update->xpru_updatemask & XPRU_FILENAME) {
 		sprintf(outbuffer,"\r\nFör över %s\r\n",update->xpru_filename);
 		conputtekn(outbuffer,-1);
-		strcpy(xprfilnamn,update->xpru_filename);
+		strncpy(xprfilnamn,update->xpru_filename,sizeof(xprfilnamn)-1);
+		xprfilnamn[sizeof(xprfilnamn)-1]='\0';
 		if(Servermem->nodeInfo[nodnr].action == UPLOAD || Servermem->nodeInfo[nodnr].action == DOWNLOAD) {
                   Servermem->nodeInfo[nodnr].currentActivity = FilePart(xprfilnamn);
                 }
@@ -470,7 +471,7 @@ int upload(void) {
   FILE *fp;
   __aligned struct FileInfoBlock info;
   struct Fil *allokpek;
-  char nikfilename[256],errbuff[100],filnamn[50],tmpfullname[256], outbuffer[256];
+  char nikfilename[256],errbuff[100],filnamn[257],tmpfullname[256], outbuffer[600];
   struct TransferFiles *tf;
 
   if(Servermem->cfg->ar.preup1) sendautorexx(Servermem->cfg->ar.preup1);

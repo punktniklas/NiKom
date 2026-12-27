@@ -6,7 +6,6 @@
 #include "NiKomFuncs.h"
 
 struct MinList tf_list;
-char xprfilnamn[] = "<Ingen fil>";
 
 extern char inmat[];
 
