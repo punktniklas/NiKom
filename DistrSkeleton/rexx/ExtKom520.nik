@@ -13,20 +13,20 @@ antalmoten = SysInfo('m')
 sendstring '0d0a0a'x
 sendstring 'Läser in information om mötena i minnet...'
 
-do i=0 to antalmoten
-		motesnamn.i = MeetInfo(i, 'n')
-		motessortering.i = MeetInfo(i, 'p')
+do id=0 to antalmoten
+		motesnamn.id = MeetInfo(id, 'n')
+		motessortering.id = MeetInfo(id, 'p')
 end
 
-j = 0
-do i=0 to antalmoten
-	if MeetInfo(j, 'n') ~= -1 then do
-		motesnummer.j = j
-		j = j + 1
+row = 0
+do id=0 to antalmoten
+	if MeetInfo(row, 'n') ~= -1 then do
+		motesnummer.row = row
+		row = row + 1
 	end
 end
 rader = UserInfo(person, 'q')
-antalmoten = j - 1
+antalmoten = row - 1
 
 visarader = rader
 aktivt = 0
@@ -89,8 +89,8 @@ do forever
 			getstring '10'
 			hopp = result
 
-			do i=0 to antalmoten
-				nummer = motesnummer.i
+			do row=0 to antalmoten
+				nummer = motesnummer.row
 				motessortering.nummer = start
 				start = start + hopp
 			end
@@ -126,8 +126,8 @@ do forever
 		when tecken = 'W' then do
 			if UserInfo(person, 'r') > 99 then do
 				sendstring 'Sparar...'
-				do i=0 to antalmoten
-					nummer = motesnummer.i
+				do row=0 to antalmoten
+					nummer = motesnummer.row
 					if nummer ~= -1 then do
 						call chgmeet(nummer, 'p', motessortering.nummer)
 					end
