@@ -119,8 +119,9 @@ do forever
 			sendstring CLS
 			sendstring 'Sorteringsvärde för detta möte: '
 			getstring '10'
-			motessortering.aktivt = result
-			call MarkeraAktivt(aktivt)
+			nummer = motesnummer.aktivt
+			motessortering.nummer = result
+			call VisaMoten
 		end
 
 		when tecken = 'W' then do
