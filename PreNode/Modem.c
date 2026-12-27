@@ -13,6 +13,7 @@
 #include "NiKomStr.h"
 #include "NiKomLib.h"
 #include "PreNodeFuncs.h"
+#include "StringUtils.h"
 #include "Logging.h"
 #include "Terminal.h"
 #include "BasicIO.h"
@@ -293,7 +294,7 @@ void waitconnect(void) {
 			}
 			else if(!strncmp(buf,"CONNECT",7) && !(nodestate & NIKSTATE_NOANSWER)) {
 				if(buf[7] == '\n') Servermem->nodeInfo[nodnr].connectBps = 300;
-				else Servermem->nodeInfo[nodnr].connectBps = atoi(hittaefter(buf));
+				else Servermem->nodeInfo[nodnr].connectBps = atoi(FindNextWord(buf));
 				if(strcmp(CallerIDHost,"???") || CallerIDHostIP[0])
 				{
 					if(strcmp(CallerIDHost,"???"))

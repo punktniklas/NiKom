@@ -12,6 +12,7 @@
 #include "NiKomLib.h"
 #include "Funcs.h"
 #include "FidoUtils.h"
+#include "StringUtils.h"
 #include "Logging.h"
 
 void __saveds AASM LIBMatrix2NiKom(register __a6 struct NiKomBase *NiKomBase AREG(a6)) {
@@ -102,7 +103,7 @@ void __saveds AASM LIBMatrix2NiKom(register __a6 struct NiKomBase *NiKomBase ARE
       FPuts(fh, buffer);
       sprintf(buffer, "Date: %s\n", fidotext->date);
       FPuts(fh, buffer);
-      subject = hittaefter(fidotext->subject);
+      subject = FindNextWord(fidotext->subject);
       if(fidotext->subject[0] == 0 ||
          (fidotext->subject[0] == ' ' && subject[0] == 0)) {
         strcpy(buffer,"Subject: -\n");
@@ -167,15 +168,15 @@ int fidoparsenamn(char *skri,struct System *Servermem) {
 		going2=TRUE;
 		if(sprattmatchar(skri2,faci)) {
 			while(going2) {
-				skri2=hittaefter(skri2);
-				faci=hittaefter(faci);
+				skri2=FindNextWord(skri2);
+				faci=FindNextWord(faci);
 				if(skri2[0]==0) {
 					found=letpek->nummer;
 					going2=going=FALSE;
 				}
 				else if(faci[0]==0) going2=FALSE;
 				else if(!sprattmatchar(skri2,faci)) {
-					faci=hittaefter(faci);
+					faci=FindNextWord(faci);
 					if(faci[0]==0 || !sprattmatchar(skri2,faci)) going2=FALSE;
 				}
 			}

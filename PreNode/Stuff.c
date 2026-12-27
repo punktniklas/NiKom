@@ -19,18 +19,6 @@ extern char outbuffer[],inmat[];
 
 char usernamebuf[50];
 
-char *hittaefter(strang)
-char *strang;
-{
-	int test=TRUE;
-	while(test) {
-		test=FALSE;
-		while(*(++strang)!=' ' && *strang!=0);
-		if(*(strang+1)==' ') test=TRUE;
-	}
-	return(*strang==0 ? strang : ++strang);
-}
-
 int parsenamn(skri)
 char *skri;
 {
@@ -53,15 +41,15 @@ char *skri;
 		going2=TRUE;
 		if(matchar(skri2,faci)) {
 			while(going2) {
-				skri2=hittaefter(skri2);
-				faci=hittaefter(faci);
+				skri2=FindNextWord(skri2);
+				faci=FindNextWord(faci);
 				if(skri2[0]==0) {
 					found=letpek->nummer;
 					going2=going=FALSE;
 				}
 				else if(faci[0]==0) going2=FALSE;
 				else if(!matchar(skri2,faci)) {
-					faci=hittaefter(faci);
+					faci=FindNextWord(faci);
 					if(faci[0]==0 || !matchar(skri2,faci)) going2=FALSE;
 				}
 			}

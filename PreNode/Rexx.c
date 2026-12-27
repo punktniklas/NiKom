@@ -12,6 +12,7 @@
 #include <time.h>
 #include "NiKomStr.h"
 #include "PreNodeFuncs.h"
+#include "StringUtils.h"
 #include "Terminal.h"
 #include "RexxUtils.h"
 #include "BasicIO.h"
@@ -66,7 +67,7 @@ int sendrexx(int komnr) {
 		}
 		if(!strnicmp(tempmess->rm_Args[0],"sendstring",10)) rexxsendstring(tempmess);
 		else if(!strnicmp(tempmess->rm_Args[0],"getstring",9)) rexxgetstring(tempmess);
-		else if(!strnicmp(tempmess->rm_Args[0],"sendtextfile",12)) sendfile(rexxargs1=hittaefter(tempmess->rm_Args[0]));
+		else if(!strnicmp(tempmess->rm_Args[0],"sendtextfile",12)) sendfile(rexxargs1=FindNextWord(tempmess->rm_Args[0]));
 		else if(!strnicmp(tempmess->rm_Args[0],"getchar",7)) rexxgettekn(tempmess);
 		else if(!strnicmp(tempmess->rm_Args[0],"chkbuffer",9)) rexxchkbuffer(tempmess);
 		else if(!strnicmp(tempmess->rm_Args[0],"yesno",5)) rexxyesno(tempmess);
@@ -88,7 +89,7 @@ int sendrexx(int komnr) {
 void rxsendrawfile(struct RexxMsg *mess) {
 	BPTR fh;
 	int antal;
-	char retstr[2] = "x", *filnamn = hittaefter(mess->rm_Args[0]);
+	char retstr[2] = "x", *filnamn = FindNextWord(mess->rm_Args[0]);
 	if(!(fh = Open(filnamn,MODE_OLDFILE))) {
 		sprintf(outbuffer,"\n\n\rKan inte öppna filen %s\n\r",filnamn);
 		puttekn(outbuffer,-1);
@@ -111,7 +112,7 @@ void rxsendrawfile(struct RexxMsg *mess) {
 
 void rexxsendstring(struct RexxMsg *mess) {
 	char *str,ret,retstr[2];
-	str=hittaefter(mess->rm_Args[0]);
+	str=FindNextWord(mess->rm_Args[0]);
 	ret=puttekn(str,-1);
 	if(ret) retstr[0]='1';
 	else retstr[0]='0';
@@ -129,10 +130,10 @@ void rexxgetstring(struct RexxMsg *tempmess) {
 	int ra1=0,ra2=0;
 
 	defaultstring[0] = '\0';
-	rexxargs1=hittaefter(tempmess->rm_Args[0]);
+	rexxargs1=FindNextWord(tempmess->rm_Args[0]);
 	if(rexxargs1[0]) {
 		if(!(ra1=atoi(rexxargs1))) ra1=50;
-		rexxargs2=hittaefter(rexxargs1);
+		rexxargs2=FindNextWord(rexxargs1);
 		if(rexxargs2[0] && !strncmp(rexxargs2,"NOECHO",6)) ra2=EJEKO;
 		else
 		{
@@ -196,17 +197,17 @@ void rexxchkbuffer(struct RexxMsg *mess) {
 void rexxyesno(struct RexxMsg *mess) {
   int isYes;
   char ja,nej,def,*pek;
-  pek=hittaefter(mess->rm_Args[0]);
+  pek=FindNextWord(mess->rm_Args[0]);
   if(!pek[0]) {
     ja='j'; nej='n'; def=1;
   } else {
     ja=pek[0];
-    pek=hittaefter(pek);
+    pek=FindNextWord(pek);
     if(!pek[0]) {
       nej='n'; def=1;
     } else {
       nej=pek[0];
-      pek=hittaefter(pek);
+      pek=FindNextWord(pek);
       if(!pek[0]) def=1;
       else def=pek[0]-'0';
     }
@@ -220,7 +221,7 @@ void rexxyesno(struct RexxMsg *mess) {
 }
 
 void rxsetlinecount(struct RexxMsg *mess) {
-	char *arg=hittaefter(mess->rm_Args[0]);
+	char *arg=FindNextWord(mess->rm_Args[0]);
 	if(!stricmp(arg,"ON")) rxlinecount=TRUE;
 	else if(!stricmp(arg,"OFF")) rxlinecount=FALSE;
 	else {
@@ -234,7 +235,7 @@ void rxsetlinecount(struct RexxMsg *mess) {
 
 void rxsendchar(struct RexxMsg *mess) {
 	char *arg;
-	arg=hittaefter(mess->rm_Args[0]);
+	arg=FindNextWord(mess->rm_Args[0]);
 	if(arg[0]!='/' || arg[1]==0) {
 		mess->rm_Result1=10;
 		mess->rm_Result2=0;
