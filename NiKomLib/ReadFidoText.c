@@ -36,6 +36,7 @@
 #include "Funcs.h"
 #include "VersionStrings.h"
 #include "Logging.h"
+#include "StringUtils.h"
 
 static int getfidoline(char *fidoline, char *buffer, int linelen,
 		       enum nikom_chrs chrs, BPTR fh, char *quotepre,
@@ -144,18 +145,6 @@ static int getfidoline(char *fidoline, char *buffer, int linelen,
     }
   }
   return(TRUE);
-}
-
-char *hittaefter(strang)
-char *strang;
-{
-	int test=TRUE;
-	while(test) {
-		test=FALSE;
-		while(*(++strang)!=' ' && *strang!=0);
-		if(*(strang+1)==' ') test=TRUE;
-	}
-	return(*strang==0 ? strang : ++strang);
 }
 
 int getzone(char *adr) {
@@ -267,11 +256,11 @@ struct FidoText * __saveds AASM LIBReadFidoText(register __a0 char *filename ARE
     bytes = LIBConvMBChrsToAmiga(flbuffer, fidotext->fromuser, 0, 0,
                                  NiKomBase);
     flbuffer[bytes] = '\0';
-    while(foo[0]) {
+    while(foo[0] && x < 7) {
       prequote[x]=foo[0];
       prequote[x+1]=0;
       x++;
-      foo = hittaefter(foo);
+      foo = FindNextWord(foo);
     }
     prequote[x]='>';
     prequote[x+1]=' ';
@@ -286,7 +275,7 @@ struct FidoText * __saveds AASM LIBReadFidoText(register __a0 char *filename ARE
                     quote ? prequote : NULL,
                     NiKomBase)) {
     if(fidoline[0]==1) {
-      foo=hittaefter(&fidoline[1]);
+      foo=FindNextWord(&fidoline[1]);
       if(!strncmp(&fidoline[1],"INTL",4)) strcpy(intl,foo);
       else if(!strncmp(&fidoline[1],"TOPT",4)) strcpy(topt,foo);
       else if(!strncmp(&fidoline[1],"FMPT",4)) strcpy(fmpt,foo);
@@ -320,7 +309,7 @@ struct FidoText * __saveds AASM LIBReadFidoText(register __a0 char *filename ARE
       }
       if(nokludge) continue;
     }
-    if(quote) foo=hittaefter(&fidoline[1]);
+    if(quote) foo=FindNextWord(&fidoline[1]);
     else foo=fidoline;
     if(tearlinefound && noseenby &&  !strncmp(foo,"SEEN-BY:",8)) continue;
     if(tearlinefound && !strncmp(foo," * Origin:",10)) {
@@ -364,7 +353,7 @@ struct FidoText * __saveds AASM LIBReadFidoText(register __a0 char *filename ARE
       if((x=getzone(intl))) fidotext->tozone=x;
       if((x=getnet(intl))) fidotext->tonet=x;
       if((x=getnode(intl))) fidotext->tonode=x;
-      foo=hittaefter(intl);
+      foo=FindNextWord(intl);
       if((x=getzone(foo))) fidotext->fromzone=x;
       if((x=getnet(foo))) fidotext->fromnet=x;
       if((x=getnode(foo))) fidotext->fromnode=x;

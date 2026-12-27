@@ -28,7 +28,6 @@ void rxsendchar(struct RexxMsg *mess);
 void rxsendrawfile(struct RexxMsg *mess);
 
 /* Prototypes for functions defined in Stuff.c */
-char *hittaefter(char *);
 int parsenamn(char *);
 int matchar(char *, char *);
 char *getusername(int);

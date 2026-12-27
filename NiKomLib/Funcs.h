@@ -91,7 +91,6 @@ int updatenextletter(int);
 void writelog(char *,char *);
 
 /* ReadFidoText.c */
-char *hittaefter(char *);
 int getzone(char *);
 int getnet(char *);
 int getnode(char *);
