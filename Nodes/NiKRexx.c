@@ -38,7 +38,7 @@ extern long logintime,extratime;
 extern int nodnr,inloggad,senast_text_typ,senast_text_nr,senast_text_mote,
   nu_skrivs,rad,mote2,area2,senast_brev_nr,senast_brev_anv,rxlinecount,radcnt,
   nodestate, g_userDataSlot;
-extern char outbuffer[],inmat[],*argument,brevtxt[][81],typeaheadbuf[],xprfilnamn[],vilkabuf[];
+extern char outbuffer[],inmat[],*argument,brevtxt[][81],typeaheadbuf[],vilkabuf[];
 extern struct MsgPort *rexxport;
 extern struct Header readhead;
 extern struct MinList edit_list,tf_list;
