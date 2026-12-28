@@ -236,7 +236,7 @@ void listflagg(void) {
   SendString("\r\n\n");
   for(i = 31; i > (31 - ANTFLAGG); i--) {
     SendString("%-4s %s\r\n",
-               BAMTEST((char *)&CURRENT_USER->flaggor, i)
+               BAMTEST_LONG(CURRENT_USER->flaggor, i)
                  ? CATSTR(MSG_FLAG_ON) : CATSTR(MSG_FLAG_OFF),
                g_FlagNames[31 - i]);
   }
@@ -266,9 +266,9 @@ void slaav(void) {
 	}
 	sprintf(outbuffer,"\r\n\nSlår av flaggan %s\r\n", g_FlagNames[flagga]);
 	puttekn(outbuffer,-1);
-	if(BAMTEST((char *)&CURRENT_USER->flaggor,31-flagga)) puttekn("Den var påslagen.\r\n\n",-1);
+	if(BAMTEST_LONG(CURRENT_USER->flaggor,31-flagga)) puttekn("Den var påslagen.\r\n\n",-1);
 	else puttekn("Den var redan avslagen.\r\n\n",-1);
-	BAMCLEAR((char *)&CURRENT_USER->flaggor,31-flagga);
+	BAMCLEAR_LONG(CURRENT_USER->flaggor,31-flagga);
 }
 
 void slapa(void) {
@@ -282,9 +282,9 @@ void slapa(void) {
 	}
 	sprintf(outbuffer,"\r\n\nSlår på flaggan %s\r\n", g_FlagNames[flagga]);
 	puttekn(outbuffer,-1);
-	if(!BAMTEST((char *)&CURRENT_USER->flaggor,31-flagga)) puttekn("Den var avslagen.\r\n\n",-1);
+	if(!BAMTEST_LONG(CURRENT_USER->flaggor,31-flagga)) puttekn("Den var avslagen.\r\n\n",-1);
 	else puttekn("Den var redan påslagen.\r\n\n",-1);
-	BAMSET((char *)&CURRENT_USER->flaggor,31-flagga);
+	BAMSET_LONG(CURRENT_USER->flaggor,31-flagga);
 }
 
 int ropa(void) {

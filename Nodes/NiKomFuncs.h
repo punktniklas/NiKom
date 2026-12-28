@@ -108,7 +108,7 @@ int andragrupp(void);
 void raderagrupp(void);
 void initgrupp(void);
 char *getgruppname(int nummer);
-int editgrupp(char *bitmap);
+int editgrupp(long *bitmap);
 void motesstatus(void);
 void hoppaarende(void);
 int arearatt(int area, int usrnr, struct User *usr);
