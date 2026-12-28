@@ -101,6 +101,8 @@ void initFiles(void) {
   initSysop();
   createDirOrDie("NiKom:DatoCfg");
   createDirOrDie("NiKom:Moten");
+  createDirOrDie("NiKom:Log");
+  createDirOrDie("NiKom:Catalogs");
   createZeroFilledFile("NiKom:DatoCfg/Sysinfo.dat", sizeof(struct SysInfo));
   createEmptyFile("NiKom:DatoCfg/Möten.dat");
   createEmptyFile("NiKom:DatoCfg/ConferenceTexts.dat");
