@@ -57,7 +57,7 @@ int ParseCommand(char *str, int lang, struct User *user, struct Kommando *result
     if(cmd->secret && user != NULL) {
       if(cmd->status > user->status) continue;
       if(cmd->minlogg > user->loggin) continue;
-      if(cmd->mindays * 86400 > timeSinceFirstLogin) continue;
+      if(cmd->mindays > 0 && cmd->mindays * 86400 > timeSinceFirstLogin) continue;
       if(cmd->grupper && !(cmd->grupper & user->grupper)) continue;
     }
     langCmd = ChooseLangCommand(cmd, lang);
@@ -89,7 +89,7 @@ int ParseCommand(char *str, int lang, struct User *user, struct Kommando *result
 int HasUserCmdPermission(struct Kommando *cmd, struct User *user) {
   if(cmd->status > user->status
      || cmd->minlogg > user->loggin
-     || cmd->mindays * 86400 > (time(NULL) - user->forst_in)
+     || (cmd->mindays > 0 && cmd->mindays * 86400 > (time(NULL) - user->forst_in))
      || (cmd->grupper && !(cmd->grupper & user->grupper))) {
     return 0;
   }
