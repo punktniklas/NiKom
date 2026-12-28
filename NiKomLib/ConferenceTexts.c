@@ -42,13 +42,18 @@ static int growConfTextsArray(int neededPos, struct System *Servermem);
 int __saveds AASM LIBGetConferenceForText(
    register __d0 int textNumber AREG(d0),
    register __a6 struct NiKomBase *NiKomBase AREG(a6)) {
+  int res;
 
+  ObtainSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_CONFTEXTS]);
   if((textNumber < NiKomBase->Servermem->info.lowtext)
      || (textNumber > NiKomBase->Servermem->info.hightext)) {
+    ReleaseSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_CONFTEXTS]);
     return -1;
   }
-  return NiKomBase->Servermem->confTexts
+  res = NiKomBase->Servermem->confTexts
     .texts[textNumber - NiKomBase->Servermem->info.lowtext];
+  ReleaseSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_CONFTEXTS]);
+  return res;
 }
 
 /****** nikom.library/SetConferenceForText *************************
@@ -87,20 +92,26 @@ void __saveds AASM LIBSetConferenceForText(
 
   int arrayPos;
 
+  ObtainSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_CONFTEXTS]);
   if((textNumber < NiKomBase->Servermem->info.lowtext)
      || (textNumber > NiKomBase->Servermem->info.hightext)) {
+    ReleaseSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_CONFTEXTS]);
     return;
   }
 
   arrayPos = textNumber - NiKomBase->Servermem->info.lowtext;
   if(arrayPos >= NiKomBase->Servermem->confTexts.arraySize) {
-    growConfTextsArray(arrayPos, NiKomBase->Servermem);
+    if(!growConfTextsArray(arrayPos, NiKomBase->Servermem)) {
+      ReleaseSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_CONFTEXTS]);
+      return;
+    }
   }
   NiKomBase->Servermem->confTexts.texts[arrayPos] = conf;
 
   if(saveToDisk) {
     writeSingleConfText(arrayPos, NiKomBase->Servermem);
   }
+  ReleaseSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_CONFTEXTS]);
 }
 
 /****** nikom.library/FindNextTextInConference *************************
@@ -134,15 +145,18 @@ int __saveds AASM LIBFindNextTextInConference(
 
   int i, textIndex;
 
+  ObtainSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_CONFTEXTS]);
   if(searchStart < NiKomBase->Servermem->info.lowtext) {
     searchStart = NiKomBase->Servermem->info.lowtext;
   }
   for(i = searchStart; i <= NiKomBase->Servermem->info.hightext; i++) {
     textIndex = i - NiKomBase->Servermem->info.lowtext;
     if(NiKomBase->Servermem->confTexts.texts[textIndex] == conf) {
+      ReleaseSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_CONFTEXTS]);
       return i;
     }
   }
+  ReleaseSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_CONFTEXTS]);
   return -1;
 }
 
@@ -177,15 +191,18 @@ int __saveds AASM LIBFindPrevTextInConference(
 
   int i, textIndex;
 
+  ObtainSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_CONFTEXTS]);
   if(searchStart > NiKomBase->Servermem->info.hightext) {
     searchStart = NiKomBase->Servermem->info.hightext;
   }
   for(i = searchStart; i >= NiKomBase->Servermem->info.lowtext; i--) {
     textIndex = i - NiKomBase->Servermem->info.lowtext;
     if(NiKomBase->Servermem->confTexts.texts[textIndex] == conf) {
+      ReleaseSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_CONFTEXTS]);
       return i;
     }
   }
+  ReleaseSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_CONFTEXTS]);
   return -1;
 }
 
@@ -264,13 +281,15 @@ int __saveds AASM LIBDeleteConferenceTexts(
    register __d0 int numberOfTexts AREG(d0),
    register __a6 struct NiKomBase *NiKomBase AREG(a6)) {
 
-  int newTotalTexts;
+  int newTotalTexts, res;
 
+  ObtainSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_CONFTEXTS]);
   newTotalTexts = NiKomBase->Servermem->info.hightext
     - NiKomBase->Servermem->info.lowtext
     + 1
     - numberOfTexts;
   if((numberOfTexts % 512) != 0 || newTotalTexts < 0) {
+    ReleaseSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_CONFTEXTS]);
     return 0;
   }
 
@@ -278,7 +297,9 @@ int __saveds AASM LIBDeleteConferenceTexts(
           &NiKomBase->Servermem->confTexts.texts[numberOfTexts],
           newTotalTexts * sizeof(short));
   NiKomBase->Servermem->info.lowtext += numberOfTexts;
-  return WriteConferenceTexts();
+  res = WriteConferenceTexts();
+  ReleaseSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_CONFTEXTS]);
+  return res;
 }
 
 static int writeSingleConfText(int arrayPos, struct System *Servermem) {
