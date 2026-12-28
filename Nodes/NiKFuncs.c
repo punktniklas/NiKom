@@ -203,7 +203,7 @@ int skapmot(void) {
   }
   if(tmpConf.status & SLUTET) {
     SendString("\r\n%s\r\n", CATSTR(MSG_FORUM_CREATE_GROUPS));
-    if(editgrupp((char *)&tmpConf.grupper)) {
+    if(editgrupp(&tmpConf.grupper)) {
       return 1;
     }
   }
@@ -238,7 +238,7 @@ int skapmot(void) {
     }
     if(tmpConf.status & SKRIVSTYRT) {
       SendString("\r\n%s\r\n", CATSTR(MSG_FORUM_CREATE_GROUPS));
-      if(editgrupp((char *)&tmpConf.grupper)) {
+      if(editgrupp(&tmpConf.grupper)) {
         return 1;
       }
     }

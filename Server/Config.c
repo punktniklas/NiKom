@@ -504,7 +504,7 @@ int handleCommandConfigLine(char *line, struct Kommando *command, int lineCnt) {
       printf("Line %d, unknown group name: %s\n", lineCnt, tmp);
       return 0;
     }
-    BAMSET((char *)&command->grupper, group);
+    BAMSET_LONG(command->grupper, group);
     break;
   default:
     printf("Invalid line %d: %s\n", lineCnt, line);
@@ -782,7 +782,7 @@ int handleFidoConfigLine(char *line, BPTR fh, struct Config *cfg, int *lineCnt) 
       printf("Line %d, unknown user group '%s'\n", *lineCnt, tmpbuf);
       return 0;
     }
-    BAMSET((char *)&cfg->fidoConfig.mailgroups, group);
+    BAMSET_LONG(cfg->fidoConfig.mailgroups, group);
   }
   else if(isMatchingConfigLine(line, "MAILSTATUS")) {
     if(!GetCharCfgValue(line, &cfg->fidoConfig.mailstatus, *lineCnt)) {

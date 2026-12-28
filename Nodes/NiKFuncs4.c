@@ -232,7 +232,7 @@ int skapagrupp(void) {
   Insert((struct List *)&Servermem->grupp_list, (struct Node *)newUserGroup,
          (struct Node *)userGroup->grupp_node.mln_Pred);
   ReleaseSemaphore(&Servermem->semaphores[NIKSEM_GROUPS]);
-  BAMSET((char *)&CURRENT_USER->grupper, groupId);
+  BAMSET_LONG(CURRENT_USER->grupper, groupId);
   return 0;
 }
 
@@ -318,9 +318,9 @@ static void changeGroupMembership(int isAdd) {
     return;
   }
   if(isAdd) {
-    BAMSET((char *)&user->grupper, groupId);
+    BAMSET_LONG(user->grupper, groupId);
   } else {
-    BAMCLEAR((char *)&user->grupper, groupId);
+    BAMCLEAR_LONG(user->grupper, groupId);
   }
   if(needsWrite) {
     if(!WriteUser(userId, user, FALSE)) {
@@ -334,9 +334,9 @@ static void changeGroupMembership(int isAdd) {
 
   if(shortUser = FindShortUser(userId)) {
     if(isAdd) {
-      BAMSET((char *)&shortUser->grupper, groupId);
+      BAMSET_LONG(shortUser->grupper, groupId);
     } else {
-      BAMCLEAR((char *)&shortUser->grupper, groupId);
+      BAMCLEAR_LONG(shortUser->grupper, groupId);
     }
   } else {
     LogEvent(SYSTEM_LOG, ERROR, "Could not find ShortUser entry for user %d", userId);
@@ -496,7 +496,7 @@ void initgrupp(void) {
   struct UserGroup *group;
   ITER_EL(group, Servermem->grupp_list, grupp_node, struct UserGroup *) {
     if(group->autostatus != -1 && CURRENT_USER->status >= group->autostatus) {
-      BAMSET((char *)&CURRENT_USER->grupper, group->nummer);
+      BAMSET_LONG(CURRENT_USER->grupper, group->nummer);
     }
   }
 }
@@ -522,7 +522,7 @@ char *getgruppname(int groupId) {
   return gruppnamebuf;
 }
 
-int editgrupp(char *bitmap) {
+int editgrupp(long *bitmap) {
   int groupId;
   struct UserGroup *group;
 
@@ -536,7 +536,7 @@ int editgrupp(char *bitmap) {
     } else if(inmat[0] == '!') {
       SendString("\r\n%s:\r\n", CATSTR(MSG_EDIT_GROUPS_CHOSEN));
       ITER_EL(group, Servermem->grupp_list, grupp_node, struct UserGroup *) {
-        if(BAMTEST(bitmap, group->nummer)) {
+        if(BAMTEST_LONG(*bitmap, group->nummer)) {
           SendString("%s\r\n", group->namn);
         }
       }
@@ -545,10 +545,10 @@ int editgrupp(char *bitmap) {
         SendString("\r\n%s\r\n", CATSTR(MSG_COMMON_NO_SUCH_GROUP));
       } else if(groupId >= 0) {
         SendString("\r%s\r\n", getgruppname(groupId));
-        if(BAMTEST(bitmap, groupId)) {
-          BAMCLEAR(bitmap, groupId);
+        if(BAMTEST_LONG(*bitmap, groupId)) {
+          BAMCLEAR_LONG(*bitmap, groupId);
         } else {
-          BAMSET(bitmap, groupId);
+          BAMSET_LONG(*bitmap, groupId);
         }
       }
     }
@@ -610,7 +610,7 @@ void motesstatus(void) {
   if((conf->status & (SLUTET | SKRIVSTYRT)) && conf->grupper) {
     SendString("%s:\r\n", CATSTR(MSG_FORUM_STATUS_GROUPS));
     ITER_EL(group, Servermem->grupp_list, grupp_node, struct UserGroup *) {
-      if(!BAMTEST((char *)&conf->grupper, group->nummer)) {
+      if(!BAMTEST_LONG(conf->grupper, group->nummer)) {
         continue;
       }
       if((group->flaggor & HEMLIGT)
@@ -694,7 +694,7 @@ int gruppmed(struct UserGroup *grupp, char status, long grupper) {
   if(grupp->autostatus != -1 && status >= grupp->autostatus) {
     return 1;
   }
-  if(BAMTEST((char *)&grupper,grupp->nummer)) {
+  if(BAMTEST_LONG(grupper,grupp->nummer)) {
     return 1;
   }
   return 0;
@@ -714,7 +714,7 @@ void listgruppmed(void) {
   }
   SendString("\r\n\n");
   ITER_EL(user, Servermem->user_list, user_node, struct ShortUser *) {
-    if(BAMTEST((char *)&user->grupper, groupId)) {
+    if(BAMTEST_LONG(user->grupper, groupId)) {
       if(SendString("%s #%ld\r\n", user->namn, user->nummer)) {
         return;
       }

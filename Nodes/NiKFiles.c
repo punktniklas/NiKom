@@ -190,7 +190,7 @@ void Cmd_CreateArea(void) {
   
   SendString("\r\nVilka grupper ska ha tillgång till arean? (? för lista)\r\n");
   tmpArea.grupper = 0L;
-  if(editgrupp((char *)&tmpArea.grupper)) {
+  if(editgrupp(&tmpArea.grupper)) {
     return;
   }
   SendString("\r\nTill vilka directoryn ska arean höra?");
@@ -528,7 +528,7 @@ int andraarea(void) {
         }
 
 	puttekn("\r\nVilka grupper ska ha tillgång till arean?\r\n! för att se hur det är nu, ? för lista\r\n",-1);
-	if(editgrupp((char *)&tempar.grupper)) return(0);
+	if(editgrupp(&tempar.grupper)) return(0);
 	puttekn("\r\nDirectoryn\r\n",-1);
 	for(y=0;y<16;y++) {
 		if(tempar.dir[y][0]) sprintf(outbuffer,"%2d: %s\r\n",y,tempar.dir[y]);

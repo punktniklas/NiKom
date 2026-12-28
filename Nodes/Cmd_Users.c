@@ -103,11 +103,11 @@ void Cmd_Status(void) {
   if(user->grupper) {
     SendString("%s:\r\n", CATSTR(MSG_USER_USER_GROUPS));
     ITER_EL(listpek, Servermem->grupp_list, grupp_node, struct UserGroup *) {
-      if(!BAMTEST((char *)&user->grupper, listpek->nummer)) {
+      if(!BAMTEST_LONG(user->grupper, listpek->nummer)) {
         continue;
       }
       if((listpek->flaggor & HEMLIGT)
-         && !BAMTEST((char *)&CURRENT_USER->grupper, listpek->nummer)
+         && !BAMTEST_LONG(CURRENT_USER->grupper, listpek->nummer)
          && CURRENT_USER->status < Servermem->cfg->st.medmoten) {
         continue;
       }
