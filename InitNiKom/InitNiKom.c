@@ -51,7 +51,7 @@ void createDirOrDie(char *dirname) {
 
 void createFile(char *filename, void *data, int size) {
   FILE *fp;
-  if((fp = fopen(filename, "w"))) {
+  if((fp = fopen(filename, "wb"))) {
     if(size > 0) {
       fwrite(data, size, 1, fp);
     }
