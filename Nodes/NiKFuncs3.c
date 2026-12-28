@@ -279,7 +279,7 @@ int andmot(void) {
       tmpConf.mad=mad;
     }
   }
-  if(MaybeEditNumber(CATSTR(MSG_FORUM_CREATE_SORT), (int *)&tmpConf.sortpri, 8, 0, LONG_MAX)) {
+  if(MaybeEditNumber(CATSTR(MSG_FORUM_CREATE_SORT), (int *)&tmpConf.sortpri, 8, 0, INT_MAX)) {
     return 1;
   }
   if(EditBitFlagShort("\r\n", CATSTR(MSG_FORUM_CREATE_CLOSED),

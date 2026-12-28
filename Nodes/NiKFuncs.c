@@ -193,7 +193,7 @@ int skapmot(void) {
     }
   }
   SendString("\n\r%s: ", CATSTR(MSG_FORUM_CREATE_SORT));
-  tmpConf.sortpri = GetNumber(0, LONG_MAX, NULL);
+  tmpConf.sortpri = GetNumber(0, INT_MAX, NULL);
 
   if(EditBitFlagShort("\r\n", CATSTR(MSG_FORUM_CREATE_CLOSED),
                       CATSTR(MSG_COMMON_YES), CATSTR(MSG_COMMON_NO),
