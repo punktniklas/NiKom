@@ -591,11 +591,13 @@ int upload(void) {
     sprintf(inmat,"%s %s",tmpfullname,Servermem->areor[area].dir[dirnr]);
     argument=inmat;
     sendrexx(10);
+    ObtainSemaphore(&Servermem->semaphores[NIKSEM_FILEAREAS]);
     AddTail((struct List *)&Servermem->areor[area].ar_list,(struct Node *)allokpek);
     if(writefiles(area)) {
       puttekn("\r\n\nKunde inte skriva till datafilen\r\n",-1);
       
     }
+    ReleaseSemaphore(&Servermem->semaphores[NIKSEM_FILEAREAS]);
     
     CURRENT_USER->upload++;
     Statstr.ul++;
