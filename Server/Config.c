@@ -537,6 +537,7 @@ int readFileKeyConfig(struct Config *cfg) {
   printf("Read Nycklar.cfg, %d keys\n", x);
   Close(fh);
   cfg->noOfFileKeys = x;
+  return 1;
 }
 
 void initStatusConfigDefaults(struct Config *cfg) {
