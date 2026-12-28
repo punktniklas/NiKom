@@ -149,7 +149,6 @@ int RegisterNewUser(struct User *user) {
     }
   }
 
-  newUserId =((struct ShortUser *)Servermem->user_list.mlh_TailPred)->nummer + 1;
   if(!(shortUser = (struct ShortUser *)AllocMem(sizeof(struct ShortUser),
                                                 MEMF_CLEAR | MEMF_PUBLIC))) {
     LogEvent(SYSTEM_LOG, ERROR, "Could not allocate %d bytes.\n",
@@ -158,13 +157,17 @@ int RegisterNewUser(struct User *user) {
     return -2;
   }
 
+  ObtainSemaphore(&Servermem->semaphores[NIKSEM_USERS]);
+  newUserId =((struct ShortUser *)Servermem->user_list.mlh_TailPred)->nummer + 1;
   strcpy(shortUser->namn, user->namn);
   shortUser->nummer = newUserId;
   shortUser->status = user->status;
   AddTail((struct List *)&Servermem->user_list, (struct Node *)shortUser);
   if(!createUserDirectory(user, newUserId)) {
+    ReleaseSemaphore(&Servermem->semaphores[NIKSEM_USERS]);
     return -2;
   }
+  ReleaseSemaphore(&Servermem->semaphores[NIKSEM_USERS]);
   SendStringCat("\r\n\n%s\r\n", CATSTR(MSG_USER_YOU_GET_ID), newUserId);
   return newUserId;
 }
