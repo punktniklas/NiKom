@@ -1,6 +1,7 @@
 #include <exec/types.h>
 #include <dos/dos.h>
 #include <utility/tagitem.h>
+#include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <stdlib.h>
@@ -71,7 +72,9 @@ void __saveds AASM LIBMatrix2NiKom(register __a6 struct NiKomBase *NiKomBase ARE
       }
       LogEvent(NiKomBase->Servermem, FIDO_LOG, DEBUG,
                "User '%s' is NiKom user #%d.", fidotext->touser, userId);
+      ObtainSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_MAILBOXES]);
       mailId = updatenextletter(userId);
+      ReleaseSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_MAILBOXES]);
       if(mailId == -1) {
         LogEvent(NiKomBase->Servermem, SYSTEM_LOG, WARN,
                  "Can't update .nextletter for user %d, skipping netmail %d.msg", userId, currentMsgNum);
