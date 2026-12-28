@@ -70,6 +70,11 @@ struct DiskMem *OpenDiskMem(char *path) {
     FreeMem(diskMem, sizeof(struct DiskMem));
     return NULL;
   }
+  if(diskMem->metadata.blockSize <= 0 || diskMem->metadata.blockSize > 200000) {
+    Close(diskMem->fileHandle);
+    FreeMem(diskMem, sizeof(struct DiskMem));
+    return NULL;
+  }
   return diskMem;
 }
 
