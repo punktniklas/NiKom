@@ -253,14 +253,17 @@ void rexxraderafil(struct RexxMsg *mess) {
                 mess->rm_Result1=0;
                 return;
         }
+        ObtainSemaphore(&Servermem->semaphores[NIKSEM_FILEAREAS]);
         Remove((struct Node *)pek);
         if(writefiles(area)) {
+                ReleaseSemaphore(&Servermem->semaphores[NIKSEM_FILEAREAS]);
                 if(!(mess->rm_Result2=(long)CreateArgstring("-5",strlen("-5"))))
                 printf("Kunde inte allokera en ArgString\n");
                 mess->rm_Result1=0;
                 FreeMem(pek,sizeof(struct Fil));
                 return;
         }
+        ReleaseSemaphore(&Servermem->semaphores[NIKSEM_FILEAREAS]);
 
         sprintf(filnamn,"%s%s",Servermem->areor[area].dir[pek->dir],pek->namn);
         if(!DeleteFile(filnamn)) {

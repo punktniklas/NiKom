@@ -679,11 +679,14 @@ int skapafil(void) {
 	puttekn("\r\nBeskrivning:\r\n",-1);
 	if(getstring(EKO,70,NULL)) { FreeMem(allokpek,sizeof(struct Fil)); return(1); }
 	strcpy(allokpek->beskr,inmat);
+	ObtainSemaphore(&Servermem->semaphores[NIKSEM_FILEAREAS]);
 	AddTail((struct List *)&Servermem->areor[area].ar_list,(struct Node *)allokpek);
 	if(writefiles(area)) {
+		ReleaseSemaphore(&Servermem->semaphores[NIKSEM_FILEAREAS]);
 		puttekn("\r\n\nKunde inte skriva till datafilen\r\n",-1);
 		return(0);
 	}
+	ReleaseSemaphore(&Servermem->semaphores[NIKSEM_FILEAREAS]);
 	CURRENT_USER->upload++;
 	Statstr.ul++;
 
@@ -750,11 +753,13 @@ void radfil(void) {
           return;
         }
 
+	ObtainSemaphore(&Servermem->semaphores[NIKSEM_FILEAREAS]);
 	Remove((struct Node *)letpek);
 
 	if(writefiles(area2)) {
 		puttekn("\r\nKunde inte uppdatera datafilen.\r\n",-1);
 	}
+	ReleaseSemaphore(&Servermem->semaphores[NIKSEM_FILEAREAS]);
 
 	sprintf(filnamn,"%s%s",Servermem->areor[area2].dir[letpek->dir],letpek->namn);
 	if(remove(filnamn)) puttekn("\r\nKunde inte radera filen fysiskt!",-1);
