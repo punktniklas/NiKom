@@ -85,8 +85,10 @@ void sparatext(struct NiKMess *message) {
 		return;
 	}
 	Close(fh);
+	ObtainSemaphore(&Servermem->semaphores[NIKSEM_CONFTEXTS]);
 	Servermem->info.hightext++;
-        SetConferenceForText(Servermem->info.hightext, headpek->mote, TRUE);
+	SetConferenceForText(Servermem->info.hightext, headpek->mote, TRUE);
+	ReleaseSemaphore(&Servermem->semaphores[NIKSEM_CONFTEXTS]);
 
 	if(message->nod >=0 ) {
           ChangeUnreadTextStatus(Servermem->info.hightext, 0,
