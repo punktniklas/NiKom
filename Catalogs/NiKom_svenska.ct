@@ -571,6 +571,10 @@ MSG_SAY_USER_HAS_UNREAD
 %s har olästa meddelanden, lägger till detta meddelande till listan
 MSG_SAY_SENT
 %s meddelad.
+MSG_SAY_LOGGED_IN
+loggade just in på nod %d
+MSG_SAY_LOGGED_OUT
+loggade just ut från nod %d
 ;
 MSG_LIST_LOGINS_HEADER
      Namn                            Utloggad       Tid  Läst Skr  Ul  Dl

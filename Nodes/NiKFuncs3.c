@@ -775,7 +775,7 @@ void writeinfo(void) {
 void displaysay(void) {
   struct SayString *sayStr, *prevSayStr;
   int textlen;
-  char tmpchar, *fromStr;
+  char tmpchar, *fromStr, *msgText, msgbuf[100];
 
   sayStr = UnLinkUserMessages(g_userDataSlot);
   while(sayStr) {
@@ -784,10 +784,19 @@ void displaysay(void) {
     } else {
       fromStr = getusername(sayStr->fromuser);
     }
+    if(sayStr->messageType == NIK_MESSAGETYPE_LOGIN) {
+      sprintf(msgbuf, CATSTR(MSG_SAY_LOGGED_IN), atoi(sayStr->text));
+      msgText = msgbuf;
+    } else if(sayStr->messageType == NIK_MESSAGETYPE_LOGOUT) {
+      sprintf(msgbuf, CATSTR(MSG_SAY_LOGGED_OUT), atoi(sayStr->text));
+      msgText = msgbuf;
+    } else {
+      msgText = sayStr->text;
+    }
     SendString("\a\r\n\n%s", fromStr);
-    textlen = strlen(sayStr->text);
+    textlen = strlen(msgText);
     if((strlen(fromStr) + textlen) < 75) {
-      SendString(": %s\r\n", sayStr->text);
+      SendString(": %s\r\n", msgText);
     } else {
       SendString(":\n\r");
       if(textlen <= MAXSAYTKN - 1) {
