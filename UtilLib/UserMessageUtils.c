@@ -64,13 +64,17 @@ int hasSentToUser(int userId, int sentUsers[]) {
 
 
 int SendUserMessage(int fromUserId, int toUserId, char *str, int messageType) {
-  int slot, sentUsers[MAXNOD], i;
+  int slot, sentUsers[MAXNOD], i, ret;
 
+  ObtainSemaphore(&Servermem->semaphores[NIKSEM_USERDATASLOT]);
   if(toUserId != -1) {
     if((slot = FindUserDataSlot(toUserId)) == -1) {
+      ReleaseSemaphore(&Servermem->semaphores[NIKSEM_USERDATASLOT]);
       return 3;
     }
-    return addSayString(slot, fromUserId, str);
+    ret = addSayString(slot, fromUserId, str);
+    ReleaseSemaphore(&Servermem->semaphores[NIKSEM_USERDATASLOT]);
+    return ret;
   }
 
   for(i = 0; i < MAXNOD; i++) {
@@ -84,6 +88,9 @@ int SendUserMessage(int fromUserId, int toUserId, char *str, int messageType) {
       continue;
     }
     slot = Servermem->nodeInfo[i].userDataSlot;
+    if(slot < 0 || slot >= MAXNOD) {
+      continue;
+    }
     if((messageType & NIK_MESSAGETYPE_LOGNOTIFY) && (Servermem->userData[slot].flaggor & NOLOGNOTIFY)) {
       continue;
     }
@@ -91,6 +98,7 @@ int SendUserMessage(int fromUserId, int toUserId, char *str, int messageType) {
       addSayString(slot, fromUserId, str);
     }
   }
+  ReleaseSemaphore(&Servermem->semaphores[NIKSEM_USERDATASLOT]);
   return 1;
 }
 
