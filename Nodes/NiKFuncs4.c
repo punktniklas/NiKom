@@ -222,13 +222,16 @@ int skapagrupp(void) {
     }
   }
 
+  ObtainSemaphore(&Servermem->semaphores[NIKSEM_GROUPS]);
   if(writegrupp(groupId, newUserGroup)) {
+    ReleaseSemaphore(&Servermem->semaphores[NIKSEM_GROUPS]);
     FreeMem(newUserGroup, sizeof(struct UserGroup));
     return 0;
   }
   
   Insert((struct List *)&Servermem->grupp_list, (struct Node *)newUserGroup,
          (struct Node *)userGroup->grupp_node.mln_Pred);
+  ReleaseSemaphore(&Servermem->semaphores[NIKSEM_GROUPS]);
   BAMSET((char *)&CURRENT_USER->grupper, groupId);
   return 0;
 }
@@ -481,9 +484,11 @@ void raderagrupp(void) {
   if(!isCorrect) {
     return;
   }
+  ObtainSemaphore(&Servermem->semaphores[NIKSEM_GROUPS]);
   Remove((struct Node *)userGroup);
   userGroup->namn[0] = 0;
   writegrupp(userGroup->nummer, userGroup);
+  ReleaseSemaphore(&Servermem->semaphores[NIKSEM_GROUPS]);
   FreeMem(userGroup, sizeof(struct UserGroup));
 }
 
