@@ -111,7 +111,6 @@ int isSlotInUse(int slot, int nodeId) {
   for(i = 0; i < MAXNOD; i++) {
     if(i != nodeId
        && Servermem->nodeInfo[i].nodeType != 0
-       && Servermem->nodeInfo[i].userLoggedIn >= 0
        && Servermem->nodeInfo[i].userDataSlot == slot) {
       return TRUE;
     }
@@ -125,7 +124,8 @@ int doAllocateUserDataSlot(int nodeId, int userId) {
   for(i = 0; i < MAXNOD; i++) {
     if(i != nodeId
        && Servermem->nodeInfo[i].nodeType != 0
-       && Servermem->nodeInfo[i].userLoggedIn == userId) {
+       && Servermem->nodeInfo[i].userLoggedIn == userId
+       && Servermem->nodeInfo[i].userDataSlot >= 0) {
       Servermem->nodeInfo[nodeId].userDataSlot = Servermem->nodeInfo[i].userDataSlot;
       return 1;
     }
