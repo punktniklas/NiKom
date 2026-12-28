@@ -372,6 +372,7 @@ int skapmot(void) {
   memcpy(newConf, &tmpConf, sizeof(struct Mote));
   InitSemaphore(&((struct ExtMote *)newConf)->fidoCommentsSemaphore);
 
+  ObtainSemaphore(&Servermem->semaphores[NIKSEM_CONF]);
   ITER_EL(searchConf, Servermem->mot_list, mot_node, struct Mote *) {
     if(searchConf->sortpri > newConf->sortpri) {
       break;
@@ -381,6 +382,7 @@ int skapmot(void) {
   Insert((struct List *)&Servermem->mot_list, (struct Node *)newConf,
          (struct Node *)searchConf);
   writemeet(newConf);
+  ReleaseSemaphore(&Servermem->semaphores[NIKSEM_CONF]);
   if(newConf->type == MOTE_FIDO) {
     ReScanFidoConf(newConf, 0);
   }

@@ -383,6 +383,7 @@ void chgmote(struct RexxMsg *mess)
 			break;
 		case 'p' : case 'P' :
 			newpri = atoi(mess->rm_Args[3]);
+			ObtainSemaphore(&Servermem->semaphores[NIKSEM_CONF]);
 			if(motpek->sortpri != newpri) {
 				motpek->sortpri = newpri;
 				Remove((struct Node *)motpek);
@@ -393,6 +394,7 @@ void chgmote(struct RexxMsg *mess)
 				Insert((struct List *)&Servermem->mot_list, (struct Node *)motpek,
 				       (struct Node *)searchpek);
 			}
+			ReleaseSemaphore(&Servermem->semaphores[NIKSEM_CONF]);
 			ok = 1;
 			break;
 		case 'r' : case 'R' :

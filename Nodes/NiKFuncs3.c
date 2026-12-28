@@ -212,9 +212,11 @@ int radmot(void) {
     return -5;
   }
 
+  ObtainSemaphore(&Servermem->semaphores[NIKSEM_CONF]);
   Remove((struct Node *)conf);
   conf->namn[0] = 0;
   writemeet(conf);
+  ReleaseSemaphore(&Servermem->semaphores[NIKSEM_CONF]);
   FreeMem(conf, sizeof(struct ExtMote));
   sprintf(lappfile, "NiKom:Lappar/%d.motlapp", confId);
   DeleteFile(lappfile);
@@ -427,7 +429,9 @@ int andmot(void) {
       return 0;
     }
   }
+  ObtainSemaphore(&Servermem->semaphores[NIKSEM_CONF]);
   if(getmotpek(confId) != conf) {
+    ReleaseSemaphore(&Servermem->semaphores[NIKSEM_CONF]);
     return 0;
   }
   sortChanged = (conf->sortpri != tmpConf.sortpri);
@@ -446,6 +450,7 @@ int andmot(void) {
            (struct Node *)searchConf);
   }
   writemeet(conf);
+  ReleaseSemaphore(&Servermem->semaphores[NIKSEM_CONF]);
   if(dirChanged) {
     ReScanFidoConf(conf, 0);
   }
