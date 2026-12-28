@@ -192,8 +192,8 @@ int main(int argc,char *argv[]) {
     LogEvent(USAGE_LOG, INFO, "%s loggar ut från nod %d (%d skrivna, %d lästa)",
              getusername(inloggad), nodnr, Statstr.write, Statstr.read);
   }
-  sprintf(tellstr,"loggade just ut från nod %d",nodnr);
-  SendUserMessage(inloggad, -1, tellstr, NIK_MESSAGETYPE_LOGNOTIFY);
+  sprintf(tellstr, "%d", nodnr);
+  SendUserMessage(inloggad, -1, tellstr, NIK_MESSAGETYPE_LOGOUT);
   Servermem->nodeInfo[nodnr].action = 0;
   time(&tid);
   CURRENT_USER->senast_in=tid;

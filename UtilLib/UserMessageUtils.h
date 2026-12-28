@@ -1,4 +1,6 @@
 #define NIK_MESSAGETYPE_LOGNOTIFY   1    // Someone has logged in/out
+#define NIK_MESSAGETYPE_LOGIN       (NIK_MESSAGETYPE_LOGNOTIFY | 2)
+#define NIK_MESSAGETYPE_LOGOUT      (NIK_MESSAGETYPE_LOGNOTIFY | 4)
 
 /*
  * Sends a user message to one or all logged in users. If toUserId is -1 the message

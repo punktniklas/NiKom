@@ -567,6 +567,10 @@ MSG_SAY_USER_HAS_UNREAD (975//)
 %s has unread messages, adding this message to the list.
 MSG_SAY_SENT (976//)
 Message to %s has been sent.
+MSG_SAY_LOGGED_IN (977//)
+just logged in on node %d
+MSG_SAY_LOGGED_OUT (978//)
+just logged out from node %d
 ;
 MSG_LIST_LOGINS_HEADER (980//)
      Name                            Logged out    Time  Read Wri  Ul  Dl

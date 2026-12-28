@@ -230,8 +230,8 @@ int main(int argc, char **argv) {
     displaysay();
     if(Servermem->cfg->ar.utlogg) sendautorexx(Servermem->cfg->ar.utlogg);
     SendInfoFile("Logout.txt", 0);
-    sprintf(tellstr,"loggade just ut från nod %d",nodnr);
-    SendUserMessage(inloggad, -1, tellstr, NIK_MESSAGETYPE_LOGNOTIFY);
+    sprintf(tellstr, "%d", nodnr);
+    SendUserMessage(inloggad, -1, tellstr, NIK_MESSAGETYPE_LOGOUT);
     sprintf(titel,"Nod #%d CON: <Ingen inloggad>",nodnr);
     SetWindowTitles(NiKwind,titel,(UBYTE *)-1L);
     Servermem->nodeInfo[nodnr].userLoggedIn = -1;

@@ -651,8 +651,8 @@ void connection(void) {
     LogEvent(USAGE_LOG, INFO, "%s loggar in på nod %d",
              getusername(inloggad), nodnr);
   }
-  sprintf(tellstr,"loggade just in på nod %d",nodnr);
-  SendUserMessage(inloggad, -1, tellstr, NIK_MESSAGETYPE_LOGNOTIFY);
+  sprintf(tellstr, "%d", nodnr);
+  SendUserMessage(inloggad, -1, tellstr, NIK_MESSAGETYPE_LOGIN);
   area2=CURRENT_USER->defarea;
   if(area2<0 || area2>=Servermem->info.areor || !Servermem->areor[area2].namn[0] || !arearatt(area2, inloggad, CURRENT_USER)) area2=-1;
   initgrupp();
