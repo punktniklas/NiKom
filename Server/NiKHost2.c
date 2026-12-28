@@ -401,29 +401,35 @@ int updatenextletter(int user) {
         long nr;
         char nrstr[20],filnamn[50];
         sprintf(filnamn,"NiKom:Users/%d/%d/.nextletter",user/100,user);
+        ObtainSemaphore(&Servermem->semaphores[NIKSEM_MAILBOXES]);
         if(!(fh=Open(filnamn,MODE_OLDFILE))) {
+                ReleaseSemaphore(&Servermem->semaphores[NIKSEM_MAILBOXES]);
                 printf("Kunde inte öppna .nextfile\n");
                 return(-1);
         }
         memset(nrstr,0,20);
         if(Read(fh,nrstr,19)==-1) {
-                printf("Kunde inte läsa .nextfile\n");
                 Close(fh);
+                ReleaseSemaphore(&Servermem->semaphores[NIKSEM_MAILBOXES]);
+                printf("Kunde inte läsa .nextfile\n");
                 return(-1);
         }
         nr=atoi(nrstr);
         sprintf(nrstr,"%ld",nr+1);
         if(Seek(fh,0,OFFSET_BEGINNING)==-1) {
-                printf("Kunde inte söka i .nextfile\n");
                 Close(fh);
+                ReleaseSemaphore(&Servermem->semaphores[NIKSEM_MAILBOXES]);
+                printf("Kunde inte söka i .nextfile\n");
                 return(-1);
         }
         if(Write(fh,nrstr,strlen(nrstr))==-1) {
-                printf("Kunde inte skriva .nextfile\n");
                 Close(fh);
+                ReleaseSemaphore(&Servermem->semaphores[NIKSEM_MAILBOXES]);
+                printf("Kunde inte skriva .nextfile\n");
                 return(-1);
         }
         Close(fh);
+        ReleaseSemaphore(&Servermem->semaphores[NIKSEM_MAILBOXES]);
         return(nr);
 }
 

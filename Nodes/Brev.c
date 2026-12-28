@@ -668,33 +668,39 @@ int updatenextletter(int user) {
   long nr;
   char nrstr[20],filnamn[50];
   sprintf(filnamn,"NiKom:Users/%d/%d/.nextletter",user/100,user);
+  ObtainSemaphore(&Servermem->semaphores[NIKSEM_MAILBOXES]);
   if(!(fh=Open(filnamn,MODE_OLDFILE))) {
+    ReleaseSemaphore(&Servermem->semaphores[NIKSEM_MAILBOXES]);
     LogEvent(SYSTEM_LOG, ERROR, "Could not open %s", filnamn);
     DisplayInternalError();
     return -1;
   }
   memset(nrstr,0,20);
   if(Read(fh,nrstr,19)==-1) {
+    Close(fh);
+    ReleaseSemaphore(&Servermem->semaphores[NIKSEM_MAILBOXES]);
     LogEvent(SYSTEM_LOG, ERROR, "Could not read from %s", filnamn);
     DisplayInternalError();
-    Close(fh);
     return -1;
   }
   nr=atoi(nrstr);
   sprintf(nrstr,"%ld",nr+1);
   if(Seek(fh,0,OFFSET_BEGINNING)==-1) {
+    Close(fh);
+    ReleaseSemaphore(&Servermem->semaphores[NIKSEM_MAILBOXES]);
     LogEvent(SYSTEM_LOG, ERROR, "Could not rewind %s", filnamn);
     DisplayInternalError();
-    Close(fh);
     return -1;
   }
   if(Write(fh,nrstr,strlen(nrstr))==-1) {
+    Close(fh);
+    ReleaseSemaphore(&Servermem->semaphores[NIKSEM_MAILBOXES]);
     LogEvent(SYSTEM_LOG, ERROR, "Could not write to %s", filnamn);
     DisplayInternalError();
-    Close(fh);
     return -1;
   }
   Close(fh);
+  ReleaseSemaphore(&Servermem->semaphores[NIKSEM_MAILBOXES]);
   return(nr);
 }
 
