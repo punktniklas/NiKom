@@ -122,8 +122,10 @@ void org_kommentera(void) {
     return;
   }
   else if(!editret)	{
-    org_linkkom();
-    org_sparatext();
+    int savedNr = org_sparatext();
+    if(savedNr > 0) {
+      org_linkkom(savedNr);
+    }
   }
 }
 
@@ -333,7 +335,7 @@ int org_visatext(int textId, char verbose) {
   return 0;
 }
 
-void org_sparatext(void) {
+int org_sparatext(void) {
   int i, nummer;
   CURRENT_USER->skrivit++;
   Servermem->info.skrivna++;
@@ -350,9 +352,10 @@ void org_sparatext(void) {
              getusername(inloggad), nummer, getmotnamn(sparhead.mote));
   }
   freeeditlist();
+  return nummer;
 }
 
-void org_linkkom(void) {
+void org_linkkom(int commentTextId) {
   int i = 0;
   struct Header linkhead;
   if(readtexthead(readhead.nummer, &linkhead)) {
@@ -365,7 +368,7 @@ void org_linkkom(void) {
     SendString("\r\n\n%s\r\n\n", CATSTR(MSG_WRITE_TOO_MANY_COMMENTS));
     return;
   }
-  linkhead.kom_i[i] = Servermem->info.hightext+1;
+  linkhead.kom_i[i] = commentTextId;
   linkhead.kom_av[i] = sparhead.person;
   writetexthead(readhead.nummer, &linkhead);
 }

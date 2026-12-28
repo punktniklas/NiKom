@@ -206,8 +206,8 @@ void org_lasa(int, char);
 int checkmote(int);
 void varmote(int);
 int org_visatext(int, char);
-void org_sparatext(void);
-void org_linkkom(void);
+int org_sparatext(void);
+void org_linkkom(int commentTextId);
 int org_initheader(int);
 void org_endast(int, int);
 
