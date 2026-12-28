@@ -462,6 +462,9 @@ int __saveds AASM LIBWriteFidoText(register __a0 struct FidoText *fidotext AREG(
         writeTwoByteField(fidotext->topoint, &ftshead[180], NIK_LITTLE_ENDIAN);
         writeTwoByteField(fidotext->frompoint, &ftshead[182], NIK_LITTLE_ENDIAN);
         writeTwoByteField(fidotext->attribut, &ftshead[186], NIK_LITTLE_ENDIAN);
+	if(NiKomBase->Servermem != NULL) {
+	  ObtainSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_TEXTS]);
+	}
 	if(nummer = gethwm(dir, NIK_LITTLE_ENDIAN)) {
           hwmToLog = nummer;
         } else {
@@ -483,10 +486,16 @@ int __saveds AASM LIBWriteFidoText(register __a0 struct FidoText *fidotext AREG(
                  hwmToLog != 0 ? hwmToLog : 2,
                  hwmToLog != 0 ? "which is HWM in 1.msg" : "which is default HWM since no 1.msg was found");
 	if(!(fh=Open(fullpath,MODE_NEWFILE))) {
+          if(NiKomBase->Servermem != NULL) {
+            ReleaseSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_TEXTS]);
+          }
           LogEvent(NiKomBase->Servermem, FIDO_LOG, ERROR,
                    "Error creating %s.", fullpath);
           return FALSE;
         }
+	if(NiKomBase->Servermem != NULL) {
+	  ReleaseSemaphore(&NiKomBase->Servermem->semaphores[NIKSEM_TEXTS]);
+	}
 	if(Write(fh,ftshead,190)==-1) {
 		Close(fh);
 		return(FALSE);
