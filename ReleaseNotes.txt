@@ -78,6 +78,25 @@
 - Opened generated binary data files in InitNiKom with "wb" mode.
 - Passed INT_MAX instead of LONG_MAX for forum sort limits in skapmot()
   and andmot().
+- Fixed concurrent comment-link numbering in OrgMeet.c by returning the
+  assigned text ID from org_sparatext().
+- Synchronized Servermem confTexts accesses with NIKSEM_CONFTEXTS and
+  checked growConfTextsArray() allocation failure.
+- Bounds-checked userDataSlot in UserMessageUtils.c and locked
+  SendUserMessage() with NIKSEM_USERDATASLOT.
+- Guarded doAllocateUserDataSlot() against unallocated (-1) slots and
+  dropped the userLoggedIn filter from isSlotInUse().
+- Synchronized .nextletter updates with NIKSEM_MAILBOXES in Brev.c,
+  Matrix.c, and Server/NiKHost2.c.
+- Synchronized Fido %d.msg allocation in LIBWriteFidoText() with
+  NIKSEM_TEXTS.
+- Synchronized RegisterNewUser() ID assignment with NIKSEM_USERS.
+- Synchronized mot_list, grupp_list, and ar_list mutations with
+  NIKSEM_CONF, NIKSEM_GROUPS, and NIKSEM_FILEAREAS.
+- Localized multi-node login and logout notices per recipient using
+  MSG_SAY_LOGGED_IN and MSG_SAY_LOGGED_OUT.
+- Added BAMTEST_LONG, BAMSET_LONG, and BAMCLEAR_LONG for long flag and
+  group bitmasks and changed editgrupp() to accept long *.
 
 ---------------------------------------------------------------------------
                          NiKom v2.6.0, 2021-05-08
