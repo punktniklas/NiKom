@@ -70,6 +70,14 @@
   against EOF.
 - Added the AmigaDOS-to-Unix epoch offset to getft() in Nodes/compat.c
   for GCC builds.
+- Fixed readFileKeyConfig() in Server/Config.c to return 1 on success.
+- Fixed ParseCommand() and HasUserCmdPermission() to skip the mindays
+  check when mindays is 0.
+- Fixed InitNiKom to create NiKom:Log and NiKom:Catalogs in initFiles().
+- Validated blockSize (1..200000) in DiskMem.c OpenDiskMem().
+- Opened generated binary data files in InitNiKom with "wb" mode.
+- Passed INT_MAX instead of LONG_MAX for forum sort limits in skapmot()
+  and andmot().
 
 ---------------------------------------------------------------------------
                          NiKom v2.6.0, 2021-05-08
