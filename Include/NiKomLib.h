@@ -44,6 +44,7 @@ struct FidoLine
 	struct MinNode line_node;
 	long number;
 	char text[81];
+	char lineBreak; /* Only used by the full screen editor */
 };
 
 /* Tags att skicka med till ReadFidoText() */

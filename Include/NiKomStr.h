@@ -393,10 +393,12 @@ struct Alias {
    char namn[21],blirtill[41];
 };
 
+/* Must be identical to FidoLine in NiKomLib.h. */
 struct EditLine {
    struct MinNode line_node;
-   long number;
+   long number;      /* Only used by the line editor */
    char text[81];
+   char lineBreak;   /* Only used by the full screen editor, see NiKEditor.c */
 };
 
 struct LegacyConversionData {

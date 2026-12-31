@@ -301,9 +301,12 @@ Fullskärmseditorn
 Fullskärmseditorn är lite mer som vanliga editorer. Man kan flytta runt
 markören med piltangenterna och ändra bäst man vill. Om man vill radera
 allt från markören till slutet av raden så använder man Ctrl-K. Skulle man
-redan stå i slutet av raden så flyttas raden under upp, förutsatt att den
-får plats där. Det man raderar med Ctrl-K kan man sedan klippa in med hjälp
+redan stå i slutet av raden så flyttas texten på raden under upp, så mycket
+som får plats. Det man raderar med Ctrl-K kan man sedan klippa in med hjälp
 av Ctrl-Y.
+
+När man lägger till eller raderar text mitt i ett stycke flyttas ord ner
+till eller upp från raderna under. Ett stycke avslutas med Return.
 
 Vill man ta bort en rad helt så trycker man Ctrl-X. De rader som finns
 under kommer då att flyttas upp ett steg. Står man på sista raden så rensas

@@ -24,6 +24,20 @@
 
 #include "NiKEditor.h"
 
+/*
+ * Values for EditLine.lineBreak, which is used by the full screen editor and
+ * tells how the line is connected to the next one. A paragraph is a sequence of
+ * lines where all but the last one end with a soft line break, i.e. one created
+ * by word wrapping.
+ */
+#define BREAK_HARD  0   /* Last line of the paragraph. Default (cleared memory) */
+#define BREAK_SPACE 1   /* Wrapped at a space, which is not stored */
+#define BREAK_WORD  2   /* Wrapped in the middle of a too long word */
+
+#define WRAPWIDTH     (MAXFULLEDITTKN - 1)  /* Max length of a wrapped line */
+#define LOADWRAPWIDTH 74  /* Max length of lines wrapped by the line editor */
+#define REFLOWBUFSIZE 256 /* Must hold three full lines */
+
 extern struct System *Servermem;
 extern char inmat[], crashmail;
 extern int rad,nu_skrivs,nodnr, inloggad, g_userDataSlot;
@@ -78,6 +92,14 @@ void fulldisplaytext(void);
 void fullquote(struct EditContext *context);
 void fullcrash(void);
 void reprintCurrentLine(void);
+static struct EditLine *nextLine(struct EditLine *line);
+static struct EditLine *prevLine(struct EditLine *line);
+static void storeText(struct EditLine *line, char *text);
+static void updateCurrentLine(char *text, int cursor);
+static void reflow(struct EditLine *line, int cursorRow, char *buf, int cursor,
+                   struct EditLine *joined);
+static void insertText(char *str);
+static void findSoftBreaks(void);
 
 int edittext(struct EditContext *context) {
   int ret;
@@ -572,7 +594,7 @@ int fulledit(struct EditContext *context) {
     }
     else if(ch == GETCHAR_BACKSPACE) fullbackspace();
     else if(ch == GETCHAR_DELETE) fulldelete();
-    else if(ch == '\t' && antkol < 66) fulltab();
+    else if(ch == '\t' && kolpos < 66) fulltab();
     else if(ch == GETCHAR_RETURN) fullreturn();
     else if(ch == 17) { if(doedkmd(context)) return 1; }
     else if(ch == GETCHAR_SOL) fullctrla();
@@ -596,108 +618,351 @@ int fulledit(struct EditContext *context) {
   }
 }
 
-void fullnormalchr(char ch) {
-  int cnt;
-  if(antkol < MAXFULLEDITTKN - 1) {
-    if(kolpos != antkol) {
-      SendStringNoBrk("\x1b\x5b\x31\x40");
-    }
-    eka(ch);
-    if(kolpos != antkol) {
-      memmove(&curline->text[kolpos + 1], &curline->text[kolpos], antkol - kolpos);
-    }
-    curline->text[kolpos++] = ch;
-    antkol++;
-  } else  {
-    if(antkol != kolpos) {
-      return;
-    }
-    if(!(tmpline = allocEditLine())) {
-      return;
-    }
-    memmove(&curline->text[kolpos + 1], &curline->text[kolpos], antkol - kolpos);
-    curline->text[kolpos++] = ch;
-    antkol++;
-    curline->text[kolpos] = 0;
-    cnt = antkol + 1;
-    while(curline->text[--cnt] != 32 && cnt > 0);
-    if(cnt > 0) {
-      SendStringNoBrk("\r\x1b\x5b%d\x43\x1b\x5b\x4b\n",cnt);
-      strcpy(tmpline->text, &curline->text[cnt + 1]);
-      memset(&curline->text[cnt], 0, 80 - cnt);
-      Insert((struct List *)&edit_list,(struct Node *)tmpline,(struct Node *)curline);
-    } else {
-      SendStringNoBrk("\n");
-      Insert((struct List *)&edit_list,(struct Node *)tmpline,(struct Node *)curline);
-      tmpline->text[0] = curline->text[MAXFULLEDITTKN - 1];
-      curline->text[MAXFULLEDITTKN - 1] = 0;
-    }
-    curline = tmpline;
-    SendStringNoBrk("\x1b\x5b\x4c\r%s", curline->text);
-    antkol = kolpos = strlen(curline->text);
+static struct EditLine *nextLine(struct EditLine *line) {
+  struct EditLine *next = (struct EditLine *)line->line_node.mln_Succ;
+  return next->line_node.mln_Succ ? next : NULL;
+}
+
+static struct EditLine *prevLine(struct EditLine *line) {
+  struct EditLine *prev = (struct EditLine *)line->line_node.mln_Pred;
+  return prev->line_node.mln_Pred ? prev : NULL;
+}
+
+/* The rest of the buffer is cleared, so text can be appended without NUL. */
+static void storeText(struct EditLine *line, char *text) {
+  strncpy(line->text, text, sizeof(line->text) - 1);
+}
+
+/*
+ * Screen updates during a reflow. Rows are relative to the first line being
+ * reflowed. Rows that must be outside of the screen are not drawn since it's
+ * not possible to move the cursor back from them.
+ */
+static int paintRow, paintDone;
+
+static int isRowVisible(int row) {
+  return row < (CURRENT_USER->rader > 0 ? CURRENT_USER->rader : 24);
+}
+
+static void moveToRow(int row) {
+  if(row < paintRow) {
+    SendStringNoBrk("\x1b\x5b%d\x41", paintRow - row);
+    paintRow = row;
+  }
+  while(paintRow < row) {
+    SendStringNoBrk("\n");
+    paintRow++;
   }
 }
 
+static void moveToColumn(int col) {
+  if(col) {
+    SendStringNoBrk("\r\x1b\x5b%d\x43", col);
+  } else {
+    eka('\r');
+  }
+}
+
+static void insertRow(int row) {
+  if(isRowVisible(row)) {
+    moveToRow(row);
+    SendStringNoBrk("\x1b\x5b\x4c");
+    paintDone = TRUE;
+  }
+}
+
+static void deleteRow(int row) {
+  if(isRowVisible(row)) {
+    moveToRow(row);
+    SendStringNoBrk("\x1b\x5b\x4d");
+    paintDone = TRUE;
+  }
+}
+
+/*
+ * Changes the text of a line and updates the screen. If onlyChanges is set
+ * the part in the beginning of the line that is unchanged is not redrawn.
+ * Returns whether the text was changed.
+ */
+static int changeLine(struct EditLine *line, int row, char *text,
+                      int onlyChanges) {
+  int col = 0;
+  if(strcmp(line->text, text) == 0) {
+    return FALSE;
+  }
+  if(isRowVisible(row)) {
+    if(onlyChanges) {
+      while(text[col] && text[col] == line->text[col]) {
+        col++;
+      }
+    }
+    moveToRow(row);
+    moveToColumn(col);
+    SendStringNoBrk("%s\x1b\x5b\x4b", &text[col]);
+    paintDone = TRUE;
+  }
+  storeText(line, text);
+  return TRUE;
+}
+
+/*
+ * Finds where to wrap a text that is longer than WRAPWIDTH. Returns the length
+ * of the first line and sets breakType to the kind of line break needed.
+ */
+static int findWrap(char *text, char *breakType) {
+  int len;
+  for(len = WRAPWIDTH; len > 0; len--) {
+    if(text[len] == ' ') {
+      *breakType = BREAK_SPACE;
+      return len;
+    }
+  }
+  *breakType = BREAK_WORD;
+  return WRAPWIDTH;
+}
+
+/*
+ * Rewraps a paragraph from the given line and down, until a line that isn't
+ * affected is found. Words are pushed down if a line is too long and pulled
+ * up if there is room for them. Updates the screen, curline, kolpos and
+ * antkol.
+ *
+ * line      - The line to start at.
+ * cursorRow - The row where the cursor is on the screen, relative to line. It
+ *             must be in column kolpos.
+ * buf       - The new text for the line, at least REFLOWBUFSIZE bytes. Will be
+ *             overwritten.
+ * cursor    - The wanted position of the cursor, as an offset in buf.
+ * joined    - If not NULL, the line after line, whose text is already included
+ *             in buf.
+ */
+static void reflow(struct EditLine *line, int cursorRow, char *buf, int cursor,
+                   struct EditLine *joined) {
+  struct EditLine *spare, *next;
+  int row = 0, newCursorRow = -1, oldKolpos = kolpos, len, ownLen, restStart,
+    changed, cursorLineDrawn = FALSE;
+  char breakType, oldBreak, saved;
+
+  /* Allocated in advance so that running out of memory doesn't lose text. */
+  if(!(spare = allocEditLine())) {
+    return;
+  }
+  paintRow = cursorRow;
+  paintDone = FALSE;
+
+  for(;;) {
+    ownLen = -1;
+    len = strlen(buf);
+    if(joined == NULL && len <= WRAPWIDTH && line->lineBreak != BREAK_HARD
+       && (joined = nextLine(line)) != NULL) {
+      ownLen = len;
+      if(line->lineBreak == BREAK_SPACE) {
+        strcat(buf, " ");
+      }
+      strcat(buf, joined->text);
+      len = strlen(buf);
+    }
+
+    if(len <= WRAPWIDTH) {
+      if(joined == NULL) {
+        break;
+      }
+      /* Everything on the next line fits on this one. */
+      line->lineBreak = joined->lineBreak;
+      deleteRow(row + 1);
+      Remove((struct Node *)joined);
+      FreeMem(joined, sizeof(struct EditLine));
+      joined = NULL;
+      continue;
+    }
+
+    len = findWrap(buf, &breakType);
+    if(len == ownLen && breakType == line->lineBreak) {
+      /* Nothing fits from the next line, so the rest is unaffected. */
+      buf[len] = 0;
+      break;
+    }
+
+    restStart = breakType == BREAK_SPACE ? len + 1 : len;
+    oldBreak = line->lineBreak;
+    next = joined;
+    if(next == NULL) {
+      if(oldBreak != BREAK_HARD && strlen(&buf[restStart]) <= WRAPWIDTH) {
+        next = nextLine(line);
+      }
+      if(next != NULL) {
+        if(oldBreak == BREAK_SPACE) {
+          strcat(buf, " ");
+        }
+        strcat(buf, next->text);
+      } else {
+        next = spare != NULL ? spare : allocEditLine();
+        spare = NULL;
+        if(next == NULL) {
+          buf[len] = 0;
+          if(cursor > len) {
+            cursor = len;
+          }
+          break;
+        }
+        next->lineBreak = oldBreak;
+        Insert((struct List *)&edit_list, (struct Node *)next,
+               (struct Node *)line);
+        insertRow(row + 1);
+      }
+    }
+    line->lineBreak = breakType;
+    if(newCursorRow == -1) {
+      if(cursor <= len) {
+        curline = line;
+        kolpos = cursor;
+        newCursorRow = row;
+      } else {
+        cursor -= restStart;
+      }
+    }
+    saved = buf[len];
+    buf[len] = 0;
+    changed = changeLine(line, row, buf, row == 0 && cursorRow == 0);
+    buf[len] = saved;
+    if(row == newCursorRow) {
+      cursorLineDrawn = changed;
+    }
+    memmove(buf, &buf[restStart], strlen(&buf[restStart]) + 1);
+    line = next;
+    joined = NULL;
+    row++;
+  }
+
+  changed = changeLine(line, row, buf, row == 0 && cursorRow == 0);
+  if(newCursorRow == -1) {
+    curline = line;
+    kolpos = cursor;
+    newCursorRow = row;
+    cursorLineDrawn = changed;
+  }
+  antkol = strlen(curline->text);
+  if(paintDone || newCursorRow != cursorRow || kolpos != oldKolpos) {
+    moveToRow(newCursorRow);
+    if((newCursorRow != 0 || cursorRow != 0) && !cursorLineDrawn) {
+      /* The line may have been outside of the screen until now, or the row may
+         be another one than expected if the line above was outside of it. */
+      SendStringNoBrk("\r%s\x1b\x5b\x4b", curline->text);
+    }
+    moveToColumn(kolpos);
+  }
+  if(spare != NULL) {
+    FreeMem(spare, sizeof(struct EditLine));
+  }
+}
+
+/*
+ * Gives the current line a new text, of any length up to two full lines, and
+ * rewraps the paragraph. If the first word now fits on the line above it is
+ * moved there.
+ */
+static void updateCurrentLine(char *text, int cursor) {
+  struct EditLine *prev = prevLine(curline);
+  char buf[REFLOWBUFSIZE];
+  int start;
+
+  if(prev != NULL && prev->lineBreak != BREAK_HARD) {
+    strcpy(buf, prev->text);
+    if(prev->lineBreak == BREAK_SPACE) {
+      strcat(buf, " ");
+    }
+    start = strlen(buf);
+    if(start + strcspn(text, " ") <= WRAPWIDTH) {
+      strcat(buf, text);
+      reflow(prev, 1, buf, start + cursor, curline);
+      return;
+    }
+  }
+  strcpy(buf, text);
+  reflow(curline, 0, buf, cursor, NULL);
+}
+
+/*
+ * Inserts a string (at most one line) at the cursor and moves the cursor to
+ * the end of it.
+ */
+static void insertText(char *str) {
+  char buf[REFLOWBUFSIZE];
+  int len = strlen(str);
+
+  memcpy(buf, curline->text, kolpos);
+  strcpy(&buf[kolpos], str);
+  strcat(buf, &curline->text[kolpos]);
+  if(antkol + len <= WRAPWIDTH) {
+    if(kolpos != antkol) {
+      SendStringNoBrk("\x1b\x5b%d\x40", len);
+    }
+    SendStringNoBrk("%s", str);
+    storeText(curline, buf);
+    kolpos += len;
+    antkol += len;
+    updateCurrentLine(buf, kolpos);
+  } else {
+    updateCurrentLine(buf, kolpos + len);
+  }
+}
+
+void fullnormalchr(char ch) {
+  char str[2];
+  str[0] = ch;
+  str[1] = 0;
+  insertText(str);
+}
+
 void fullbackspace(void) {
-  struct EditLine *prevline = (struct EditLine *)curline->line_node.mln_Pred;
+  struct EditLine *prevline = prevLine(curline);
+  char buf[REFLOWBUFSIZE];
+  int len;
+
   if(kolpos) {
     SendStringNoBrk("\x1b\x5b\x44\x1b\x5b\x50");
     memmove(&curline->text[kolpos - 1], &curline->text[kolpos], antkol - kolpos + 1);
     kolpos--;
     antkol--;
-  } else if(prevline->line_node.mln_Pred != NULL) {
-    if(strlen(curline->text) + strlen(prevline->text) < MAXFULLEDITTKN) {
-      kolpos = strlen(prevline->text);
-      strcat(prevline->text, curline->text);
-      SendStringNoBrk("\x1b\x5b\x4d");
-      Remove((struct Node *)curline);
-      FreeMem(curline, sizeof(struct EditLine));
-      SendStringNoBrk("\x1b\x5b\x41\r%s", prevline->text);
-      curline = prevline;
-      antkol = strlen(curline->text);
-      if(kolpos) {
-        SendStringNoBrk("\r\x1b\x5b%d\x43", kolpos);
-      } else {
-        eka('\r');
-      }
+    strcpy(buf, curline->text);
+    updateCurrentLine(buf, kolpos);
+  } else if(prevline != NULL) {
+    /* Removes the line break, or the space it replaced. If the line was
+       wrapped inside a word there is neither, so remove a character. */
+    strcpy(buf, prevline->text);
+    len = strlen(buf);
+    if(prevline->lineBreak == BREAK_WORD && len > 0) {
+      len--;
     }
+    strcpy(&buf[len], curline->text);
+    reflow(prevline, 1, buf, len, curline);
   }
 }
 
 void fulldelete(void) {
-  struct EditLine *succline = (struct EditLine *)curline->line_node.mln_Succ;
+  struct EditLine *succline = nextLine(curline);
+  char buf[REFLOWBUFSIZE];
+
   if(kolpos != antkol) {
     SendStringNoBrk("\x1b\x5b\x50");
     memmove(&curline->text[kolpos], &curline->text[kolpos + 1], antkol - kolpos);
     antkol--;
-  } else if(succline->line_node.mln_Succ != NULL) {
-    if(strlen(curline->text) + strlen(succline->text) < MAXFULLEDITTKN - 1) {
-      strcat(curline->text, succline->text);
-      SendStringNoBrk("\n");
-      Remove((struct Node *)succline);
-      FreeMem(succline, sizeof(struct EditLine));
-      SendStringNoBrk("\x1b\x5b\x4d");
-      SendStringNoBrk("\x1b\x5b\x41\r%s", curline->text);
-      antkol = strlen(curline->text);
-      if(kolpos) {
-        SendStringNoBrk("\r\x1b\x5b%d\x43", kolpos);
-      } else {
-        eka('\r');
-      }
+    strcpy(buf, curline->text);
+    updateCurrentLine(buf, kolpos);
+  } else if(succline != NULL) {
+    /* See fullbackspace() */
+    strcpy(buf, curline->text);
+    if(curline->lineBreak == BREAK_WORD && succline->text[0]) {
+      strcat(buf, &succline->text[1]);
+    } else {
+      strcat(buf, succline->text);
     }
+    reflow(curline, 0, buf, kolpos, succline);
   }
 }
 
 void fulltab(void) {
-  int cnt = 8- (kolpos % 8), i;
-  SendStringNoBrk("\x1b\x5b%d\x40", cnt);
-  memmove(&curline->text[kolpos+cnt], &curline->text[kolpos], antkol - kolpos);
-  for(i = 0; i < cnt; i++) {
-    curline->text[kolpos + i] = ' ';
-    eka(' ');
-  }
-  kolpos += cnt;
-  antkol += cnt;
+  insertText(&"        "[kolpos % 8]);
 }
 
 void fullctrla(void) {
@@ -715,27 +980,22 @@ void fullctrle(void) {
 }
 
 void fullctrlk(void) {
-  struct EditLine *succline = (struct EditLine *)curline->line_node.mln_Succ;
+  char buf[REFLOWBUFSIZE];
+
   if(antkol != kolpos) {
     SendStringNoBrk("\x1b\x5b\x4b");
     strcpy(yankbuffer, &curline->text[kolpos]);
     memset(&curline->text[kolpos], 0, 80 - kolpos);
     antkol = kolpos;
-  } else if(succline->line_node.mln_Succ != NULL) {
-    if(strlen(curline->text) + strlen(succline->text) < MAXFULLEDITTKN - 1) {
-      strcat(curline->text, succline->text);
-      SendStringNoBrk("\n");
-      Remove((struct Node *)succline);
-      FreeMem(succline,sizeof(struct EditLine));
-      SendStringNoBrk("\x1b\x5b\x4d");
-      SendStringNoBrk("\x1b\x5b\x41\r%s", curline->text);
-      antkol=strlen(curline->text);
-      if(kolpos) {
-        SendStringNoBrk("\r\x1b\x5b%d\x43", kolpos);
-      } else {
-        eka('\r');
-      }
+    if(curline->lineBreak == BREAK_SPACE
+       && (kolpos == 0 || curline->text[kolpos - 1] == ' ')) {
+      /* Avoid an extra space when words are pulled up from the next line. */
+      curline->lineBreak = BREAK_WORD;
     }
+    strcpy(buf, curline->text);
+    updateCurrentLine(buf, kolpos);
+  } else {
+    fulldelete();
   }
 }
 
@@ -749,7 +1009,14 @@ void fullctrll(void) {
 }
 
 void fullctrlx(void) {
-  struct EditLine *succline = (struct EditLine *)curline->line_node.mln_Succ;
+  struct EditLine *succline = (struct EditLine *)curline->line_node.mln_Succ,
+    *prevline = prevLine(curline);
+  /* Keep what is left of the paragraph together, but don't rewrap it since
+     that could move the cursor away from the line after the deleted one. */
+  if(prevline != NULL && prevline->lineBreak != BREAK_HARD
+     && (curline->lineBreak == BREAK_HARD || prevline->lineBreak == BREAK_WORD)) {
+    prevline->lineBreak = curline->lineBreak;
+  }
   if(succline->line_node.mln_Succ != NULL) {
     Remove((struct Node *)curline);
     strcpy(yankbuffer, curline->text);
@@ -768,17 +1035,8 @@ void fullctrlx(void) {
 }
 
 void fullctrly(void) {
-  if(strlen(curline->text) + strlen(yankbuffer) < MAXFULLEDITTKN - 1) {
-    memmove(&curline->text[kolpos+strlen(yankbuffer)], &curline->text[kolpos],
-            antkol - kolpos);
-    memmove(&curline->text[kolpos], yankbuffer, strlen(yankbuffer));
-    SendStringNoBrk("\r%s", curline->text);
-    antkol = strlen(curline->text);
-    if(kolpos) {
-      SendStringNoBrk("\r\x1b\x5b%d\x43", kolpos);
-    } else {
-      eka('\r');
-    }
+  if(yankbuffer[0]) {
+    insertText(yankbuffer);
   }
 }
 
@@ -791,7 +1049,7 @@ void fullleft(void) {
   } else if(prevline->line_node.mln_Pred) {
     SendStringNoBrk("\x1b\x5b\x41");
     curline = prevline;
-    SendStringNoBrk("\r%s", curline->text);
+    SendStringNoBrk("\r%s\x1b\x5b\x4b", curline->text);
     kolpos = strlen(curline->text);
     if(kolpos) {
       SendStringNoBrk("\r\x1b\x5b%d\x43", kolpos);
@@ -810,7 +1068,7 @@ void fullright(void) {
     kolpos++;
   } else if(succline->line_node.mln_Succ) {
     curline = succline;
-    SendStringNoBrk("\n\r%s", curline->text);
+    SendStringNoBrk("\n\r%s\x1b\x5b\x4b", curline->text);
     kolpos = 0;
     eka('\r');
     antkol = strlen(curline->text);
@@ -826,7 +1084,7 @@ void fullup(void) {
 
   SendStringNoBrk("\x1b\x5b\x41");
   curline = prevline;
-  SendStringNoBrk("\r%s",curline->text);
+  SendStringNoBrk("\r%s\x1b\x5b\x4b", curline->text);
   if(kolpos>strlen(curline->text)) {
     kolpos = strlen(curline->text);
   }
@@ -846,7 +1104,7 @@ void fulldown(void) {
   }
 
   curline = succline;
-  SendStringNoBrk("\n\r%s", curline->text);
+  SendStringNoBrk("\n\r%s\x1b\x5b\x4b", curline->text);
   if(kolpos>strlen(curline->text)) {
     kolpos=strlen(curline->text);
   }
@@ -859,9 +1117,18 @@ void fulldown(void) {
 }
 
 void fullreturn(void) {
+  char buf[REFLOWBUFSIZE];
+
   if(!(tmpline = allocEditLine())) {
     return;
   }
+  if(kolpos == 0 && prevLine(curline) != NULL) {
+    prevLine(curline)->lineBreak = BREAK_HARD;
+  }
+  if(kolpos != antkol) {
+    tmpline->lineBreak = curline->lineBreak;
+  }
+  curline->lineBreak = BREAK_HARD;
   if(kolpos == antkol) {
     SendStringNoBrk("\n");
     Insert((struct List *)&edit_list, (struct Node *)tmpline, (struct Node *)curline);
@@ -877,6 +1144,8 @@ void fullreturn(void) {
     curline = tmpline;
     antkol = strlen(curline->text);
     SendStringNoBrk("\x1b\x5b\x4c\r%s\r", curline->text);
+    strcpy(buf, curline->text);
+    updateCurrentLine(buf, 0);
   }
 }
 
@@ -1022,6 +1291,7 @@ int fullnewline(void) {
   if(!(tmpline = allocEditLine())) {
     return 1;
   }
+  curline->lineBreak = BREAK_HARD;
   Insert((struct List *)&edit_list, (struct Node *)tmpline, (struct Node *)curline);
   curline = tmpline;
   return 0;
@@ -1044,6 +1314,34 @@ void fullloadtext(char *filename) {
     }
   }
   fclose(fp);
+  findSoftBreaks();
+}
+
+static int isQuotedLine(char *text) {
+  int i;
+  for(i = 0; i < 6 && text[i]; i++) {
+    if(text[i] == '>') {
+      return TRUE;
+    }
+  }
+  return FALSE;
+}
+
+/*
+ * The kind of line breaks is not saved with a text. When loading one a break is
+ * assumed to come from word wrapping if the first word on the next line would
+ * not have fit on the line.
+ */
+static void findSoftBreaks(void) {
+  struct EditLine *el, *next;
+  ITER_EL(el, edit_list, line_node, struct EditLine *) {
+    next = nextLine(el);
+    if(next != NULL && el->text[0] && next->text[0] && next->text[0] != ' '
+       && !isQuotedLine(el->text) && !isQuotedLine(next->text)
+       && strlen(el->text) + 1 + strcspn(next->text, " ") > LOADWRAPWIDTH) {
+      el->lineBreak = BREAK_SPACE;
+    }
+  }
 }
 
 void fulldisplaytext(void) {

@@ -97,6 +97,10 @@
   MSG_SAY_LOGGED_IN and MSG_SAY_LOGGED_OUT.
 - Added BAMTEST_LONG, BAMSET_LONG, and BAMCLEAR_LONG for long flag and
   group bitmasks and changed editgrupp() to accept long *.
+- The full screen editor now rewraps the paragraph when text is inserted
+  or deleted in the middle of it. Words are pushed down to the next line
+  when a line gets full and pulled up when there is room for them. Pressing
+  Return ends a paragraph.
 
 ---------------------------------------------------------------------------
                          NiKom v2.6.0, 2021-05-08
